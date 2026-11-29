@@ -26,6 +26,6 @@ db.pool
   .query("SELECT 1")
   .then(() => console.log(`Connected to MySQL database "${db.config.database}".`))
   .catch((err) => {
-    console.error(`Could not connect to MySQL: ${err.message}`);
+    console.error(`Could not connect to MySQL: ${db.describeError(err)}`);
     console.error("Check that MySQL is running and that the DB_ settings in your .env file are correct.");
   });

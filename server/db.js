@@ -16,4 +16,11 @@ const pool = mysql.createPool({
   connectionLimit: 10
 });
 
-module.exports = { pool, config };
+// A readable reason for a database error. Connection errors can have an empty
+// message (when both the IPv6 and IPv4 addresses of "localhost" fail), so this
+// falls back to the errors inside it.
+function describeError(err) {
+  return err.message || (err.errors || []).map((e) => e.message).join(", ") || err.code || String(err);
+}
+
+module.exports = { pool, config, describeError };

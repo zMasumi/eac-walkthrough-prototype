@@ -21,17 +21,17 @@ You need [Node.js](https://nodejs.org/) 18 or newer and MySQL (the MySQL in XAMP
    ```
    npm install
    ```
-2. Set up the database in phpMyAdmin (or the MySQL command line):
-   - Create a database named `eac_enrollment`.
-   - Import `database/users.sql`.
-   - Import `database/seed_demo_user.sql` to add a demo account.
-3. Copy `.env.example` to a new file named `.env` and enter your MySQL username and password.
-   If you use XAMPP's default login (user `root`, no password), you can skip this step.
+2. If your MySQL login isn't XAMPP's default (user `root`, no password), copy `.env.example` to a new file named `.env` and enter your MySQL username and password.
+3. Start MySQL (in XAMPP, click **Start** next to MySQL), then create the database, its tables and a demo account:
+   ```
+   npm run db:setup
+   ```
+   You can run it again any time, for example after someone adds a table: it only adds what's missing.
 4. Start the server:
    ```
    npm start
    ```
-5. Open http://localhost:3000 and log in with the demo account: **demo@example.com** / **Demo@1234**
+5. Open http://localhost:3000. Register a new account, or log in with the demo account: **demo@example.com** / **Demo@1234**
 
 Run the automated tests with `npm test` (no database needed).
 
@@ -41,11 +41,13 @@ server/          Node.js + Express backend
   index.js       starts the server
   app.js         sessions, routes, and serves the pages in src/
   db.js          MySQL connection (settings come from .env)
-  routes/        API endpoints (auth.js: login, logout, current user)
+  routes/        API endpoints (auth.js: register, login, logout, current user)
   models/        database queries (users.js)
   middleware/    requireLogin: protects pages and API routes
 src/             frontend pages (HTML, CSS, JavaScript)
-database/        SQL files for the tables and demo data
+database/        SQL files for the tables and demo data; setup.js runs them (npm run db:setup)
 tests/           automated tests
 docs/            requirements, design and testing documents
 ```
+
+**Adding a table:** put its `CREATE TABLE IF NOT EXISTS ...` in a new `.sql` file in `database/`, and add the file name to `SQL_FILES` at the top of `database/setup.js`.
