@@ -2,3 +2,7 @@ body { font-family: Arial, sans-serif; max-width: 400px; margin: 40px auto; }
 label { display: block; margin-top: 12px; }
 input, select, button { width: 100%; padding: 8px; margin-top: 4px; }
 button { background: #1a4d8f; color: white; border: none; margin-top: 16px; cursor: pointer; }
+input, select { box-sizing: border-box; }
+button:disabled { opacity: 0.6; cursor: wait; }
+a { color: #1a4d8f; }
+.error { color: #a40e26; background: #fdecee; border: 1px solid #f3b8c0; padding: 8px; margin: 12px 0 0; }
