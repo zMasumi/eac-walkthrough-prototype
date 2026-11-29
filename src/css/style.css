@@ -5,4 +5,5 @@ button { background: #1a4d8f; color: white; border: none; margin-top: 16px; curs
 input, select { box-sizing: border-box; }
 button:disabled { opacity: 0.6; cursor: wait; }
 a { color: #1a4d8f; }
+.hint { font-size: 0.85em; color: #555; margin: 4px 0 0; }
 .error { color: #a40e26; background: #fdecee; border: 1px solid #f3b8c0; padding: 8px; margin: 12px 0 0; }
