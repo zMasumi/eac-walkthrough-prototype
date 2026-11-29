@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orientation Guide & FAQs | EAC Cavite Enrollment Walkthrough</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="orientation.css">
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to results</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <p class="school">Emilio Aguinaldo College – Cavite</p>
+      <h1>Orientation Guide &amp; FAQs</h1>
+      <p class="lead">Find the right office, check what to bring, and get answers before you line up for enrollment.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Quick navigation: each button fills the search box -->
+    <section class="quick" aria-labelledby="quick-title">
+      <h2 id="quick-title">Where do you need to go?</h2>
+      <div class="quick-links" id="quickLinks">
+        <button type="button" data-search="registrar">Registrar</button>
+        <button type="button" data-search="cashier">Cashier &amp; Finance</button>
+        <button type="button" data-search="advising">Department advising</button>
+        <button type="button" data-search="admissions">Admissions</button>
+        <button type="button" data-search="clinic">Clinic</button>
+      </div>
+    </section>
+
+    <!-- Enrollment reminders by student type -->
+    <section class="reminders" aria-labelledby="rem-title">
+      <h2 id="rem-title">Enrollment reminders</h2>
+      <div class="tabs" role="tablist" aria-label="Student type">
+        <button role="tab" id="tab-new" aria-controls="panel-new" aria-selected="true" type="button">New student</button>
+        <button role="tab" id="tab-transferee" aria-controls="panel-transferee" aria-selected="false" tabindex="-1" type="button">Transferee</button>
+        <button role="tab" id="tab-returning" aria-controls="panel-returning" aria-selected="false" tabindex="-1" type="button">Returning student</button>
+        <button role="tab" id="tab-parents" aria-controls="panel-parents" aria-selected="false" tabindex="-1" type="button">Parent / guardian</button>
+      </div>
+
+      <!-- TODO: confirm every requirement with the Registrar before release -->
+      <div role="tabpanel" id="panel-new" aria-labelledby="tab-new">
+        <ul>
+          <li>Submit your admission documents to Admissions and get your student number.</li>
+          <li>Attend the freshman orientation before your first class.</li>
+          <li>Get your enrollment assessment from your department adviser.</li>
+          <li>Pay at the Cashier, then bring the receipt to the Registrar.</li>
+        </ul>
+      </div>
+      <div role="tabpanel" id="panel-transferee" aria-labelledby="tab-transferee" hidden>
+        <ul>
+          <li>Bring your Transcript of Records and Honorable Dismissal.</li>
+          <li>Ask your department adviser which subjects can be credited.</li>
+          <li>Submit your credited-subject form to the Registrar.</li>
+          <li>Pay at the Cashier and keep your official receipt.</li>
+        </ul>
+      </div>
+      <div role="tabpanel" id="panel-returning" aria-labelledby="tab-returning" hidden>
+        <ul>
+          <li>Clear any balance or hold at the Cashier and Registrar first.</li>
+          <li>Meet your adviser to confirm the subjects you will take.</li>
+          <li>Get your assessment, pay, then submit your receipt to the Registrar.</li>
+        </ul>
+      </div>
+      <div role="tabpanel" id="panel-parents" aria-labelledby="tab-parents" hidden>
+        <ul>
+          <li>Check the payment options and deadlines under Policies.</li>
+          <li>Bring a valid ID if you are paying on behalf of a student.</li>
+          <li>Keep the official receipt. The Registrar will ask for it.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Live search + category filters -->
+    <section class="finder" aria-labelledby="finder-title">
+      <h2 id="finder-title">Search offices, policies and FAQs</h2>
+
+      <div class="controls">
+        <div class="search">
+          <label for="searchInput">Search</label>
+          <input id="searchInput" type="search" placeholder="Try &quot;late enrollment&quot; or &quot;room&quot;" autocomplete="off">
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter by category">
+          <button type="button" class="chip" data-category="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-category="office" aria-pressed="false">Offices</button>
+          <button type="button" class="chip" data-category="policy" aria-pressed="false">Policies</button>
+          <button type="button" class="chip" data-category="faq" aria-pressed="false">FAQs</button>
+        </div>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p id="dataNote" class="data-note" hidden></p>
+
+      <div id="results"></div>
+      <p id="empty" class="empty" hidden>
+        No matches. Try a shorter word, or choose <strong>All</strong>.
+        <button type="button" id="resetBtn">Clear search</button>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Hours, rooms and policies can change each term. Confirm with the office before you go.</div>
+  </footer>
+
+  <script src="orientation.js"></script>
+</body>
+</html>
