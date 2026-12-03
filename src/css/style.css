@@ -311,6 +311,17 @@ dialog.modal::backdrop { background: rgba(34, 30, 32, .45); }
 }
 .checklist-editor small { display: block; color: var(--muted); font-size: .88rem; }
 
+/* ---------- Dashboard: staff and admin summaries ---------- */
+.glance { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: 0; }
+.glance div { padding-left: .75rem; border-left: 3px solid var(--maroon-light); }
+.glance dt { font-size: .9rem; font-weight: 600; color: var(--muted); }
+.glance dd { margin: 0; font-size: 1.9rem; font-weight: 600; line-height: 1.2; }
+.summary-list { margin: .75rem 0 0; }
+.summary-list div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.summary-list div:last-child { border-bottom: 0; }
+.summary-list dt { font-weight: 500; }
+.summary-list dd { margin: 0; color: var(--muted); }
+
 /* ---------- Admin: user accounts ---------- */
 .toolbar-search { display: flex; align-items: center; gap: .5rem; }
 .toolbar-search label { font-weight: 600; }

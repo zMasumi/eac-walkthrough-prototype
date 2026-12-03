@@ -87,6 +87,10 @@ function createApp(options = {}) {
     });
   }
 
+  // Browsers ask for /favicon.ico when they open something that isn't one of
+  // our pages (like an API answer); the pages themselves link favicon.svg.
+  app.get("/favicon.ico", (req, res) => res.redirect(301, "/favicon.svg"));
+
   app.use(express.static(PUBLIC_DIR));
 
   // Errors: log the details for us, show the user a short message.
