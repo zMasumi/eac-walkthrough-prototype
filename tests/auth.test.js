@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const request = require("supertest");
 const bcrypt = require("bcryptjs");
-const { createApp } = require("../server/app");
+const { createTestApp, fakeActivity } = require("./helpers/testApp");
 
 const DEMO_PASSWORD = "Demo@1234";
 const demoUser = {
@@ -12,17 +12,23 @@ const demoUser = {
   full_name: "Demo Student",
   email: "demo@example.com",
   password_hash: bcrypt.hashSync(DEMO_PASSWORD, 4),
-  enrollee_type: "new"
+  enrollee_type: "new",
+  role: "student",
+  is_active: 1
 };
 
 const fakeUsers = {
   async findUserByEmail(email) {
     return email.toLowerCase() === demoUser.email ? demoUser : null;
-  }
+  },
+  async findUserById(id) {
+    return id === demoUser.id ? demoUser : null;
+  },
+  async recordLogin() {}
 };
 
-function newApp() {
-  return createApp({ users: fakeUsers, sessionSecret: "test-secret" });
+function newApp(activity = fakeActivity()) {
+  return createTestApp({ users: fakeUsers, activity }).app;
 }
 
 function logIn(agentOrRequest, email, password) {
@@ -46,7 +52,8 @@ test("correct email and password log the user in", async () => {
     id: 1,
     fullName: "Demo Student",
     email: "demo@example.com",
-    enrolleeType: "new"
+    enrolleeType: "new",
+    role: "student"
   });
   assert.match(res.headers["set-cookie"][0], /^eac\.sid=.*HttpOnly/);
 });
@@ -135,7 +142,7 @@ test("a database error gives a friendly message instead of crashing", async () =
       throw new Error("connect ECONNREFUSED");
     }
   };
-  const app = createApp({ users: brokenUsers, sessionSecret: "test-secret" });
+  const { app } = createTestApp({ users: brokenUsers });
 
   const originalConsoleError = console.error;
   console.error = () => {};
@@ -146,4 +153,27 @@ test("a database error gives a friendly message instead of crashing", async () =
   } finally {
     console.error = originalConsoleError;
   }
+});
+
+test("a disabled account can't log in, but only finds out with the right password", async () => {
+  const { app, users } = createTestApp();
+  users.rows.find((row) => row.email === "student@example.com").is_active = 0;
+
+  const right = await logIn(request(app), "student@example.com", "Test@1234");
+  assert.equal(right.status, 403);
+  assert.equal(right.body.error, "This account has been disabled. Please contact the school administrator.");
+  assert.equal(right.headers["set-cookie"], undefined);
+
+  const wrong = await logIn(request(app), "student@example.com", "wrong-password");
+  assert.equal(wrong.status, 401);
+  assert.equal(wrong.body.error, "Invalid email or password.");
+});
+
+test("logging in is saved for the admin's reports", async () => {
+  const { app, users, activity } = createTestApp();
+
+  await logIn(request(app), "staff@example.com", "Test@1234").expect(200);
+
+  assert.ok(users.rows.find((row) => row.email === "staff@example.com").last_login_at instanceof Date);
+  assert.deepEqual(activity.entries.map(({ user_id, action }) => ({ user_id, action })), [{ user_id: 2, action: "login" }]);
 });

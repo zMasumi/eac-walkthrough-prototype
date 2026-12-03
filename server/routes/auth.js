@@ -1,24 +1,25 @@
 // Account API:
-//   POST /api/auth/register  { fullName, email, password, enrolleeType }  creates an account and logs it in
+//   POST /api/auth/register  { fullName, email, password, enrolleeType }  creates a student account and logs it in
 //   POST /api/auth/login     { email, password }  logs the user in
 //   POST /api/auth/logout                         logs the user out
 //   GET  /api/auth/me                             the logged-in user (401 if nobody is logged in)
 const express = require("express");
 const bcrypt = require("bcryptjs");
-const { requireLogin } = require("../middleware/requireLogin");
+const { requireLogin, sessionUser } = require("../middleware/requireLogin");
+const { ENROLLEE_TYPES, EMAIL_PATTERN } = require("../validate");
 
 // Checked when the email is not registered, so that a wrong email takes as long
 // as a wrong password and the answer doesn't reveal which emails have accounts.
 const DUMMY_PASSWORD_HASH = bcrypt.hashSync("not-a-real-password", 10);
 
-// Must match the enrollee_type column in database/users.sql.
-const ENROLLEE_TYPES = ["new", "transferee", "returnee"];
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMAIL_TAKEN = "An account with this email already exists.";
+const ACCOUNT_DISABLED = "This account has been disabled. Please contact the school administrator.";
 
-function createAuthRouter({ users, sessionCookie }) {
+function createAuthRouter({ users, activity, sessionCookie }) {
   const router = express.Router();
 
+  // Everyone who signs up here is a student. Staff and admin accounts are
+  // made by an admin on the User Accounts page.
   router.post("/register", async (req, res) => {
     const problem = checkRegistration(req.body || {});
     if (problem) {
@@ -36,7 +37,7 @@ function createAuthRouter({ users, sessionCookie }) {
     let id;
     try {
       const passwordHash = await bcrypt.hash(password, 10);
-      id = await users.createUser({ fullName, email, passwordHash, enrolleeType });
+      id = await users.createUser({ fullName, email, passwordHash, enrolleeType, role: "student" });
     } catch (err) {
       // Someone registered the same email at the same moment.
       if (err.code === "ER_DUP_ENTRY") {
@@ -45,7 +46,9 @@ function createAuthRouter({ users, sessionCookie }) {
       throw err;
     }
 
-    await logIn(req, { id, full_name: fullName, email, enrollee_type: enrolleeType });
+    await users.recordLogin(id);
+    await logIn(req, { id, full_name: fullName, email, enrollee_type: enrolleeType, role: "student" });
+    await activity.log(id, "register", enrolleeType);
     res.status(201).json({ message: "Account created.", user: req.session.user });
   });
 
@@ -62,8 +65,15 @@ function createAuthRouter({ users, sessionCookie }) {
     if (!user || !passwordMatches) {
       return res.status(401).json({ error: "Invalid email or password." });
     }
+    // Only said after the password is right, so it can't be used to find out
+    // which emails have accounts.
+    if (!user.is_active) {
+      return res.status(403).json({ error: ACCOUNT_DISABLED });
+    }
 
+    await users.recordLogin(user.id);
     await logIn(req, user);
+    await activity.log(user.id, "login");
     res.json({ message: "Login successful.", user: req.session.user });
   });
 
@@ -101,12 +111,7 @@ function checkRegistration({ fullName, email, password, enrolleeType }) {
 // reused) that remembers who they are.
 async function logIn(req, user) {
   await regenerateSession(req);
-  req.session.user = {
-    id: user.id,
-    fullName: user.full_name,
-    email: user.email,
-    enrolleeType: user.enrollee_type
-  };
+  req.session.user = sessionUser(user);
 }
 
 function regenerateSession(req) {

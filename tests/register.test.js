@@ -4,30 +4,38 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const request = require("supertest");
 const bcrypt = require("bcryptjs");
-const { createApp } = require("../server/app");
+const { createTestApp } = require("./helpers/testApp");
 
 // Works like server/models/users.js, but keeps the users in an array.
 function fakeUserStore() {
   const rows = [];
   const sameEmail = (a, b) => a.toLowerCase() === b.toLowerCase();
+  const byId = (id) => rows.find((row) => row.id === id) || null;
   return {
     rows,
     async findUserByEmail(email) {
       return rows.find((row) => sameEmail(row.email, email)) || null;
     },
-    async createUser({ fullName, email, passwordHash, enrolleeType }) {
+    async findUserById(id) {
+      return byId(id);
+    },
+    async createUser({ fullName, email, passwordHash, enrolleeType, role }) {
       if (rows.some((row) => sameEmail(row.email, email))) {
         throw Object.assign(new Error("Duplicate entry"), { code: "ER_DUP_ENTRY" });
       }
       const id = rows.length + 1;
-      rows.push({ id, full_name: fullName, email, password_hash: passwordHash, enrollee_type: enrolleeType });
+      rows.push({ id, full_name: fullName, email, password_hash: passwordHash, enrollee_type: enrolleeType, role, is_active: 1 });
       return id;
+    },
+    async recordLogin(id) {
+      byId(id).last_login_at = new Date();
     }
   };
 }
 
 function newApp(users = fakeUserStore()) {
-  return { app: createApp({ users, sessionSecret: "test-secret" }), users };
+  const { app, activity } = createTestApp({ users });
+  return { app, users, activity };
 }
 
 const valid = {
@@ -63,7 +71,8 @@ test("valid details create the account and log the user in", async () => {
     id: 1,
     fullName: "Juan Dela Cruz",
     email: "juan@example.com",
-    enrolleeType: "transferee"
+    enrolleeType: "transferee",
+    role: "student"
   });
 
   const me = await agent.get("/api/auth/me");
@@ -158,4 +167,16 @@ test("values that are not text are refused", async () => {
 
   assert.equal(res.status, 400);
   assert.equal(res.body.error, "Please fill in all fields.");
+});
+
+test("signing up always makes a student account, whatever the form sends", async () => {
+  const { app, users, activity } = newApp();
+
+  const res = await register(request(app), { ...valid, role: "admin" });
+  assert.equal(res.status, 201);
+  assert.equal(res.body.user.role, "student");
+  assert.equal(users.rows[0].role, "student");
+  assert.deepEqual(activity.entries.map(({ user_id, action, details }) => ({ user_id, action, details })), [
+    { user_id: 1, action: "register", details: "transferee" }
+  ]);
 });
