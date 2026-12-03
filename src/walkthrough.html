@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- Enrollment walkthrough and progress tracker (Fig 7). Steps and requirements: Leo Aguan. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Enrollment Steps | EAC Cavite Enrollment Walkthrough</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar" id="topbar"></header>
+
+  <main id="main" class="wrap page">
+    <div class="page-head">
+      <p class="eyebrow" id="typeLabel">Enrollment walkthrough</p>
+      <h1>My Enrollment Steps</h1>
+      <p>Follow the steps in order and check off each item as you finish it. Your progress is saved automatically.</p>
+    </div>
+
+    <p id="pageMessage" role="alert" hidden></p>
+
+    <!-- Filled in by js/walkthrough.js -->
+    <section class="card" id="progressCard" aria-labelledby="progressTitle" hidden></section>
+    <div class="walkthrough" id="walkthrough" hidden>
+      <div class="stepper" id="stepList" role="tablist" aria-label="Enrollment steps" aria-orientation="vertical"></div>
+      <section class="card step-detail" id="stepDetail" role="tabpanel"></section>
+    </div>
+
+    <!-- Read aloud by screen readers after each change, e.g. "Saved." -->
+    <p id="saveStatus" class="visually-hidden" role="status" aria-live="polite"></p>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/walkthrough.js"></script>
+</body>
+</html>

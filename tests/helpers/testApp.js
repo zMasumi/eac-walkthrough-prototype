@@ -71,10 +71,76 @@ function fakeActivity() {
   };
 }
 
+// Steps for the tests: three for new students (the last one has no checklist)
+// and one for transferees. The test student is a new student.
+function sampleSteps() {
+  const step = (id, enrollee_type, step_order, title, requirements) => ({
+    id, enrollee_type, step_order, title,
+    instructions: `Instructions for ${title}.`, office: "Registrar's Office", location: "Main Building", hours: "Mon-Fri, 8:00 AM - 5:00 PM",
+    requirements: requirements.map(([reqId, label], index) => ({ id: reqId, step_id: id, label, details: "", sort_order: index + 1 }))
+  });
+  return [
+    step(11, "new", 1, "Submit documents", [[101, "Form 138"], [102, "PSA Birth Certificate"]]),
+    step(12, "new", 2, "Advising", [[103, "Meet your adviser"]]),
+    step(13, "new", 3, "Official Registration", []),
+    step(21, "transferee", 1, "Transfer credentials", [[201, "Honorable Dismissal"]])
+  ];
+}
+
+// Like server/models/steps.js.
+function fakeSteps(rows = sampleSteps()) {
+  const byOrder = (a, b) => a.step_order - b.step_order || a.id - b.id;
+  const bySortOrder = (a, b) => a.sort_order - b.sort_order || a.id - b.id;
+  return {
+    rows,
+    async getSteps(enrolleeType) {
+      return rows
+        .filter((step) => step.enrollee_type === enrolleeType)
+        .sort(byOrder)
+        .map((step) => ({ ...step, requirements: [...step.requirements].sort(bySortOrder) }));
+    }
+  };
+}
+
+// Like server/models/progress.js.
+function fakeProgress() {
+  const completed = []; // { userId, stepId, completedAt }
+  const checked = [];   // { userId, requirementId }
+  const lastStep = new Map();
+  const mine = (userId) => (row) => row.userId === userId;
+
+  return {
+    completed, checked, lastStep,
+    async getProgress(userId) {
+      return {
+        completed: completed.filter(mine(userId)).map(({ stepId, completedAt }) => ({ stepId, completedAt })),
+        checked: checked.filter(mine(userId)).map((row) => row.requirementId),
+        lastStepId: lastStep.has(userId) ? lastStep.get(userId) : null
+      };
+    },
+    async setRequirementChecked(userId, requirementId, isChecked) {
+      const index = checked.findIndex((row) => row.userId === userId && row.requirementId === requirementId);
+      if (isChecked && index === -1) checked.push({ userId, requirementId });
+      if (!isChecked && index !== -1) checked.splice(index, 1);
+    },
+    async setStepCompleted(userId, stepId, isCompleted) {
+      const index = completed.findIndex((row) => row.userId === userId && row.stepId === stepId);
+      if (isCompleted && index === -1) completed.push({ userId, stepId, completedAt: new Date() });
+      if (!isCompleted && index !== -1) completed.splice(index, 1);
+    },
+    async saveLastStep(userId, stepId) {
+      lastStep.set(userId, stepId);
+    }
+  };
+}
+
 // The app with fakes for every model. Pass your own fake to replace one, e.g.
 // createTestApp({ users: myUsers }). Returns { app, users, activity, ... }.
 function createTestApp(fakes = {}) {
-  const models = { users: fakeUsers(), activity: fakeActivity(), ...fakes };
+  const models = {
+    users: fakeUsers(), activity: fakeActivity(), steps: fakeSteps(), progress: fakeProgress(),
+    ...fakes
+  };
   const missing = MODEL_NAMES.filter((name) => !models[name]);
   if (missing.length > 0) {
     throw new Error(`tests/helpers/testApp.js has no fake for: ${missing.join(", ")}. Add one, so the tests don't use the real database.`);
@@ -90,4 +156,8 @@ async function logInAs(app, role) {
   return agent;
 }
 
-module.exports = { PASSWORD, ACCOUNTS, fakeUsers, fakeActivity, createTestApp, logInAs };
+module.exports = {
+  PASSWORD, ACCOUNTS, sampleSteps,
+  fakeUsers, fakeActivity, fakeSteps, fakeProgress,
+  createTestApp, logInAs
+};

@@ -3,6 +3,7 @@
 //   POST /api/auth/login     { email, password }  logs the user in
 //   POST /api/auth/logout                         logs the user out
 //   GET  /api/auth/me                             the logged-in user (401 if nobody is logged in)
+//   GET  /api/auth/session                        the logged-in user, or null for a visitor
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const { requireLogin, sessionUser } = require("../middleware/requireLogin");
@@ -87,6 +88,12 @@ function createAuthRouter({ users, activity, sessionCookie }) {
 
   router.get("/me", requireLogin, (req, res) => {
     res.json({ user: req.session.user });
+  });
+
+  // For pages anyone may open (like the Orientation page), to show the right
+  // top bar. Unlike /me, a visitor is a normal answer here, not an error.
+  router.get("/session", (req, res) => {
+    res.json({ user: req.session.user || null });
   });
 
   return router;

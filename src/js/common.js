@@ -12,7 +12,7 @@ const App = (() => {
 
   // The top bar's links for each role.
   const NAV = {
-    student: [["dashboard.html", "Dashboard"], ["orientation.html", "Orientation & FAQs"]],
+    student: [["dashboard.html", "Dashboard"], ["walkthrough.html", "My Walkthrough"], ["orientation.html", "Orientation & FAQs"]],
     staff: [["dashboard.html", "Dashboard"], ["orientation.html", "Orientation & FAQs"]],
     admin: [["dashboard.html", "Dashboard"], ["orientation.html", "Orientation & FAQs"]],
     visitor: [["orientation.html", "Orientation & FAQs"], ["login.html", "Log In"], ["register.html", "Register"]]
@@ -45,9 +45,8 @@ const App = (() => {
 
   // The logged-in user, or null for a visitor.
   async function getCurrentUser() {
-    const response = await fetch("/api/auth/me");
+    const response = await fetch("/api/auth/session");
     const data = await response.json().catch(() => ({}));
-    if (response.status === 401) return null;
     if (!response.ok) throw new Error("Something went wrong. Please try again later.");
     return data.user;
   }
@@ -93,7 +92,7 @@ const App = (() => {
       h("button", { type: "button", class: "btn btn-small btn-on-dark", onclick: logOut }, "Log Out")
     );
 
-    bar.replaceChildren(h("div", { class: "wrap topbar-inner" },
+    setContent(bar, h("div", { class: "wrap topbar-inner" },
       h("a", { class: "brand", href: "/" }, h("strong", {}, "EAC Cavite"), h("span", {}, "Enrollment Walkthrough & Orientation")),
       nav,
       account
@@ -124,6 +123,13 @@ const App = (() => {
       element.append(child instanceof Node ? child : String(child));
     }
     return element;
+  }
+
+  // Replaces what is inside an element. Like h(), it skips null and false,
+  // so optional parts can be left out: App.setContent(card, title, hasNote && note).
+  function setContent(element, ...children) {
+    const holder = h("div", {}, children);
+    element.replaceChildren(...holder.childNodes);
   }
 
   // Shows a message in an element that has class "alert": kind is "error", "success" or "info".
@@ -161,6 +167,16 @@ const App = (() => {
     });
   }
 
+  // A progress bar filled to percent (0-100). labelledBy: the id of its title.
+  function progressBar(percent, labelledBy, valueText) {
+    const fill = h("div", { class: "meter-fill" });
+    fill.style.width = `${percent}%`;
+    return h("div", {
+      class: "meter-track", role: "progressbar", "aria-labelledby": labelledBy,
+      "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(percent), "aria-valuetext": valueText
+    }, fill);
+  }
+
   function formatDate(value, empty = "-") {
     if (!value) return empty;
     return new Date(value).toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" });
@@ -184,6 +200,6 @@ const App = (() => {
   return {
     ENROLLEE_TYPES, ROLES,
     api, getCurrentUser, requirePage, renderTopbar, logOut,
-    h, showMessage, showPageError, confirmAction, formatDate, formatDateTime
+    h, setContent, showMessage, showPageError, confirmAction, progressBar, formatDate, formatDateTime
   };
 })();

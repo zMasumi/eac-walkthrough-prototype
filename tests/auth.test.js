@@ -177,3 +177,15 @@ test("logging in is saved for the admin's reports", async () => {
   assert.ok(users.rows.find((row) => row.email === "staff@example.com").last_login_at instanceof Date);
   assert.deepEqual(activity.entries.map(({ user_id, action }) => ({ user_id, action })), [{ user_id: 2, action: "login" }]);
 });
+
+test("the session check tells pages who is logged in, without an error for visitors", async () => {
+  const agent = request.agent(newApp());
+
+  const visitor = await agent.get("/api/auth/session");
+  assert.equal(visitor.status, 200);
+  assert.equal(visitor.body.user, null);
+
+  await logIn(agent, "demo@example.com", DEMO_PASSWORD).expect(200);
+  const loggedIn = await agent.get("/api/auth/session");
+  assert.equal(loggedIn.body.user.fullName, "Demo Student");
+});

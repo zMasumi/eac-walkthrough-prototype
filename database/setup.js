@@ -12,7 +12,7 @@ const db = require("../server/db");
 // 1. Tables, in this order (a table comes after the tables it refers to).
 //    When you add a table, put its CREATE TABLE IF NOT EXISTS in a new .sql
 //    file in this folder and add the file name here.
-const TABLE_FILES = ["users.sql", "activity.sql"];
+const TABLE_FILES = ["users.sql", "activity.sql", "walkthrough.sql"];
 
 // 2. Columns added to a table after it was first made. A database that was set
 //    up with an older version of this project gets them here. A new database
@@ -27,7 +27,8 @@ const NEW_COLUMNS = [
 //    table only the first time, so running setup again never brings back
 //    content that staff edited or deleted.
 const DATA_FILES = [
-  { file: "seed_demo_user.sql" }
+  { file: "seed_demo_user.sql" },
+  { file: "seed_walkthrough.sql", onlyIfEmpty: "enrollment_steps" }
 ];
 
 async function setUpDatabase() {
