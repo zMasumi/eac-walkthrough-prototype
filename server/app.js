@@ -7,6 +7,7 @@ const session = require("express-session");
 
 const { createAuthRouter } = require("./routes/auth");
 const { createWalkthroughRouter } = require("./routes/walkthrough");
+const { createOrientationRouter } = require("./routes/orientation");
 const { refreshSessionUser, requireRolePage } = require("./middleware/requireLogin");
 
 const PUBLIC_DIR = path.join(__dirname, "..", "src");
@@ -16,7 +17,7 @@ const TWO_HOURS = 2 * 60 * 60 * 1000;
 // The database queries the app uses, one file each in server/models/. The
 // tests replace every one of them with a fake (tests/helpers/testApp.js), so
 // they never touch the real database.
-const MODEL_NAMES = ["users", "activity", "steps", "progress"];
+const MODEL_NAMES = ["users", "activity", "steps", "progress", "orientation"];
 
 // Pages that need a login, and the roles that may open each one. Every other
 // page in src/ (login, register, orientation) is open to everyone.
@@ -59,6 +60,7 @@ function createApp(options = {}) {
   }, refreshUser);
   app.use("/api/auth", createAuthRouter({ ...models, sessionCookie: SESSION_COOKIE }));
   app.use("/api/walkthrough", createWalkthroughRouter(models));
+  app.use("/api/orientation", createOrientationRouter(models));
   app.use("/api", (req, res) => {
     res.status(404).json({ error: "Not found." });
   });

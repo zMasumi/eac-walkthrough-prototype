@@ -134,11 +134,43 @@ function fakeProgress() {
   };
 }
 
+// Orientation items for the tests: two offices, a hidden policy and an FAQ.
+function sampleOrientation() {
+  const item = (id, category, title, sort_order, extra = {}) => ({
+    id, category, title, body: `About ${title}.`, location: "", hours: "",
+    audience: ["new"], keywords: "", sort_order, is_active: true, ...extra
+  });
+  return [
+    item(1, "office", "Registrar's Office", 1, { location: "Main Building", hours: "Mon-Fri, 8:00 AM - 5:00 PM", keywords: "records tor" }),
+    item(2, "office", "Cashier & Finance", 2, { keywords: "payment tuition", audience: ["new", "parents"] }),
+    item(3, "policy", "Late enrollment", 1, { is_active: false }),
+    item(4, "faq", "Where do I go first?", 1, { body: "Start with your adviser." })
+  ];
+}
+
+// Like server/models/orientation.js.
+function fakeOrientation(rows = sampleOrientation()) {
+  const CATEGORY_ORDER = ["office", "policy", "faq"];
+  return {
+    rows,
+    async listItems({ category, q, includeHidden = false } = {}) {
+      const text = typeof q === "string" ? q.trim().toLowerCase() : "";
+      return rows
+        .filter((item) => includeHidden || item.is_active)
+        .filter((item) => !CATEGORY_ORDER.includes(category) || item.category === category)
+        .filter((item) => !text || [item.title, item.body, item.keywords, item.location].join(" ").toLowerCase().includes(text))
+        .sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || a.sort_order - b.sort_order || a.id - b.id)
+        .map((item) => ({ ...item, audience: [...item.audience] }));
+    }
+  };
+}
+
 // The app with fakes for every model. Pass your own fake to replace one, e.g.
 // createTestApp({ users: myUsers }). Returns { app, users, activity, ... }.
 function createTestApp(fakes = {}) {
   const models = {
     users: fakeUsers(), activity: fakeActivity(), steps: fakeSteps(), progress: fakeProgress(),
+    orientation: fakeOrientation(),
     ...fakes
   };
   const missing = MODEL_NAMES.filter((name) => !models[name]);
@@ -157,7 +189,7 @@ async function logInAs(app, role) {
 }
 
 module.exports = {
-  PASSWORD, ACCOUNTS, sampleSteps,
-  fakeUsers, fakeActivity, fakeSteps, fakeProgress,
+  PASSWORD, ACCOUNTS, sampleSteps, sampleOrientation,
+  fakeUsers, fakeActivity, fakeSteps, fakeProgress, fakeOrientation,
   createTestApp, logInAs
 };
