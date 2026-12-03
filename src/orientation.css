@@ -1,5 +1,7 @@
 /* Orientation Guide & FAQs – feature/orientation-faqs
-   Change the brand colors in :root to match the team's final palette. */
+   Change the brand colors in :root to match the team's final palette.
+   Dark mode: css/style.css (loaded first) has the dark colours, and the colours
+   for text and links (--accent, --heading, --accent-strong) used below. */
 :root {
   --maroon: #6b1d2a;
   --maroon-dark: #4d1320;
@@ -29,7 +31,7 @@ body {
 
 .skip-link {
   position: absolute; left: -999px; top: 0;
-  background: var(--ink); color: #fff; padding: .5rem 1rem; z-index: 10;
+  background: var(--ink); color: var(--paper); padding: .5rem 1rem; z-index: 10;
 }
 .skip-link:focus { left: 0; }
 
@@ -50,18 +52,18 @@ body {
 .lead { margin: 0; max-width: 56ch; color: #f4e9eb; }
 
 main { padding-block: 1.5rem 3rem; }
-h2 { font-family: var(--font-head); font-size: 1.35rem; margin: 0 0 .75rem; color: var(--maroon-dark); }
+h2 { font-family: var(--font-head); font-size: 1.35rem; margin: 0 0 .75rem; color: var(--heading); }
 section { margin-bottom: 2rem; }
 
 /* Quick links */
 .quick-links { display: flex; flex-wrap: wrap; gap: .5rem; }
 .quick-links button {
   font: inherit; cursor: pointer;
-  background: var(--card); color: var(--maroon-dark);
+  background: var(--card); color: var(--accent-strong);
   border: 1px solid var(--line); border-radius: var(--radius);
   padding: .55rem .9rem;
 }
-.quick-links button:hover { border-color: var(--maroon); }
+.quick-links button:hover { border-color: var(--accent); }
 
 /* Reminder tabs */
 .reminders { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; }
@@ -71,7 +73,7 @@ section { margin-bottom: 2rem; }
   padding: .6rem .9rem; color: var(--muted);
   border-bottom: 3px solid transparent; margin-bottom: -1px;
 }
-.tabs [role="tab"][aria-selected="true"] { color: var(--maroon); font-weight: 600; border-bottom-color: var(--maroon); }
+.tabs [role="tab"][aria-selected="true"] { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
 [role="tabpanel"] ul { margin: 0; padding-left: 1.2rem; }
 [role="tabpanel"] li { margin-block: .35rem; max-width: 70ch; }
 
@@ -85,9 +87,9 @@ section { margin-bottom: 2rem; }
 .search label { display: block; font-weight: 600; margin-bottom: .25rem; }
 .search input {
   width: 100%; font: inherit; padding: .75rem .9rem;
-  border: 2px solid var(--line); border-radius: var(--radius); background: var(--card);
+  border: 2px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink);
 }
-.search input:focus { border-color: var(--maroon); outline: none; }
+.search input:focus { border-color: var(--accent); outline: none; }
 
 .filters { display: flex; flex-wrap: wrap; gap: .5rem; }
 .chip {
@@ -98,7 +100,7 @@ section { margin-bottom: 2rem; }
 .chip[aria-pressed="true"] { background: var(--maroon); color: #fff; border-color: var(--maroon); }
 
 .status { margin: .5rem 0; color: var(--muted); font-size: .95rem; }
-.data-note { margin: 0 0 .75rem; padding: .5rem .75rem; background: #fff6df; border-left: 4px solid var(--gold); font-size: .9rem; }
+.data-note { margin: 0 0 .75rem; padding: .5rem .75rem; background: var(--gold-tint); border-left: 4px solid var(--gold); font-size: .9rem; }
 
 /* Results */
 .group-title { margin: 1.5rem 0 .6rem; font-size: 1.1rem; }
@@ -122,14 +124,14 @@ details.entry {
 details.entry summary {
   cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style-position: inside;
 }
-details.entry[open] summary { color: var(--maroon); }
+details.entry[open] summary { color: var(--accent); }
 details.entry .body { padding: 0 1rem 1rem; max-width: 70ch; }
 .tags { margin-top: .5rem; font-size: .85rem; color: var(--muted); }
 
 mark { background: var(--mark); color: inherit; padding: 0 .1em; border-radius: 2px; }
 
 .empty { padding: 1.25rem; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); }
-.empty button { font: inherit; margin-left: .5rem; cursor: pointer; color: var(--maroon); background: none; border: 0; text-decoration: underline; }
+.empty button { font: inherit; margin-left: .5rem; cursor: pointer; color: var(--accent); background: none; border: 0; text-decoration: underline; }
 
 .site-footer { border-top: 1px solid var(--line); padding-block: 1.25rem; color: var(--muted); font-size: .9rem; }
 

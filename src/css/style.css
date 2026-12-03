@@ -3,32 +3,92 @@
    Everything here is used through a class name (.btn, .card, .form ...), so it
    doesn't change how the Orientation page's own elements look. */
 :root {
+  color-scheme: light;
+  /* Maroon fills, always with white text on them: buttons, chosen filters, the top bar */
   --maroon: #6b1d2a;
-  --maroon-dark: #4d1320;
-  --maroon-light: #eedfe2;   /* unfilled part of progress bars */
-  --chart: #8a2a3b;          /* bars in charts and progress bars: the maroon, one step lighter,
-                                as the chart colour rules ask (it must not look like text) */
-  --maroon-tint: #f8f0f2;
+  --maroon-dark: #4d1320;    /* buttons when hovered */
+  --topbar: #4d1320;
+  /* Maroon as the colour of text, links and borders */
+  --accent: #6b1d2a;         /* links, chosen tabs, focused text boxes, check boxes */
+  --accent-strong: #4d1320;  /* hovered links, text of plain (white) buttons */
+  --heading: #4d1320;        /* page, card and pop-up titles */
+  --maroon-tint: #f8f0f2;    /* background of hovered and chosen items */
+  /* Charts and progress bars */
+  --chart: #8a2a3b;          /* the bars: the maroon one step lighter, as the chart colour
+                                rules ask (it must not look like text) */
+  --maroon-light: #eedfe2;   /* unfilled part of bars: a lighter step of the same maroon */
   --grid: #e9e6e9;           /* chart gridlines: hairlines that stay in the background */
   --axis: #c3bec2;           /* the chart's zero line */
-  --gold: #c8962e;
+  /* Gold */
+  --gold: #c8962e;           /* keyboard focus outline and accent lines */
   --gold-dark: #85601a;      /* gold that is dark enough for small text */
   --gold-tint: #fff6df;
+  --gold-line: #ecd49a;
+  /* Text, backgrounds and lines */
   --ink: #221e20;
   --muted: #655f63;
-  --paper: #f6f5f7;
+  --paper: #f6f5f7;          /* page background */
   --card: #ffffff;
+  --input: #ffffff;          /* inside text boxes */
   --line: #ddd8dd;
   --field: #8f878d;          /* borders of text boxes */
-  --mark: #fbe7a8;
+  --mark: #fbe7a8;           /* search words highlighted on the Orientation page */
+  --backdrop: rgba(34, 30, 32, .45); /* behind pop-up windows */
+  /* Status: the text colour, the background behind it, and its border */
   --green: #2e6b3f;
+  --green-fill: #2e6b3f;     /* behind white text */
   --green-tint: #e8f3ea;
+  --green-line: #b9dcc1;
   --red: #a40e26;
   --red-tint: #fdecee;
+  --red-line: #f3b8c0;
+  --danger-line: #d9a0aa;    /* border of Delete buttons */
   --radius: 8px;
   --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-head: "Source Serif 4", Georgia, "Times New Roman", serif;
 }
+
+/* Dark mode: js/theme.js puts data-theme="dark" on <html>. Each job above
+   gets its own dark colour (not just the light ones turned around). Every
+   text colour has at least 4.5:1 contrast with what it sits on, and the chart
+   colours passed the chart rules' dark-mode checks (scripts/validate_palette). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --maroon: #8f2c3e;
+  --maroon-dark: #a6384d;
+  --topbar: #3a0f19;
+  --accent: #f09fb1;
+  --accent-strong: #f8d0d9;
+  --heading: #f4c4cf;
+  --maroon-tint: #33212a;
+  --chart: #c4566b;
+  --maroon-light: #4a2730;
+  --grid: #2f282c;
+  --axis: #5d5258;
+  --gold: #d4a33f;
+  --gold-dark: #e3bd68;
+  --gold-tint: #352a14;
+  --gold-line: #6a5424;
+  --ink: #f2ebee;
+  --muted: #bcb1b7;
+  --paper: #161215;
+  --card: #211b1f;
+  --input: #1a1518;
+  --line: #3d3439;
+  --field: #8d8288;
+  --mark: #6b5418;
+  --backdrop: rgba(0, 0, 0, .6);
+  --green: #86d39c;
+  --green-fill: #2f7a46;
+  --green-tint: #18301f;
+  --green-line: #2f5e3d;
+  --red: #ff9fae;
+  --red-tint: #3b1a20;
+  --red-line: #74323e;
+  --danger-line: #7d3a47;
+}
+/* Pop-ups need an edge in the dark, where shadows don't show. */
+:root[data-theme="dark"] dialog.modal { border: 1px solid var(--line); }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -41,8 +101,8 @@ body {
 }
 
 [hidden] { display: none !important; }
-a { color: var(--maroon); }
-a:hover { color: var(--maroon-dark); }
+a { color: var(--accent); }
+a:hover { color: var(--accent-strong); }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 .wrap { width: min(960px, 100% - 2rem); margin-inline: auto; }
@@ -55,13 +115,13 @@ a:hover { color: var(--maroon-dark); }
 }
 .skip-link {
   position: absolute; left: -999px; top: 0; z-index: 20;
-  background: var(--ink); color: #fff; padding: .5rem 1rem;
+  background: var(--ink); color: var(--paper); padding: .5rem 1rem;
 }
 .skip-link:focus { left: 0; }
 
 /* ---------- Top bar (filled in by js/common.js) ---------- */
 .topbar {
-  background: var(--maroon-dark);
+  background: var(--topbar);
   color: #fff;
   border-bottom: 3px solid var(--gold);
   min-height: 3.6rem;
@@ -81,13 +141,19 @@ a:hover { color: var(--maroon-dark); }
 }
 .topnav a:hover { background: rgba(255, 255, 255, .1); color: #fff; }
 .topnav a[aria-current="page"] { background: rgba(255, 255, 255, .14); color: #fff; box-shadow: inset 0 -2px 0 var(--gold); }
-.account { margin-left: auto; display: flex; align-items: center; gap: .6rem; font-size: .92rem; color: #f4e9eb; }
+.account { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .6rem; font-size: .92rem; color: #f4e9eb; }
 .account .badge { background: rgba(255, 255, 255, .14); color: #fff; border-color: transparent; }
+.account-actions { display: flex; gap: .6rem; margin-left: auto; }
+.account-actions .btn { white-space: nowrap; }
+.theme-toggle svg { width: 1rem; height: 1rem; flex: none; }
+.theme-toggle svg path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.theme-toggle[aria-pressed="true"] { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .8); }
+.theme-toggle[aria-pressed="true"] svg path { fill: currentColor; }
 
 /* ---------- Page title ---------- */
 .page-head { margin-bottom: 1.5rem; }
 .page-head h1, .card-title, .auth-card h1 {
-  font-family: var(--font-head); color: var(--maroon-dark); line-height: 1.2;
+  font-family: var(--font-head); color: var(--heading); line-height: 1.2;
 }
 .page-head h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 .35rem; }
 .page-head p { margin: 0; color: var(--muted); max-width: 62ch; }
@@ -115,9 +181,9 @@ a:hover { color: var(--maroon-dark); }
 }
 .btn-primary { background: var(--maroon); color: #fff; }
 .btn-primary:hover { background: var(--maroon-dark); color: #fff; }
-.btn-secondary { background: var(--card); color: var(--maroon-dark); border-color: var(--field); }
-.btn-secondary:hover { border-color: var(--maroon); color: var(--maroon-dark); background: var(--maroon-tint); }
-.btn-danger { background: var(--card); color: var(--red); border-color: #d9a0aa; }
+.btn-secondary { background: var(--card); color: var(--accent-strong); border-color: var(--field); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent-strong); background: var(--maroon-tint); }
+.btn-danger { background: var(--card); color: var(--red); border-color: var(--danger-line); }
 .btn-danger:hover { background: var(--red-tint); color: var(--red); }
 .btn-on-dark { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .5); }
 .btn-on-dark:hover { background: rgba(255, 255, 255, .12); color: #fff; }
@@ -126,7 +192,7 @@ a:hover { color: var(--maroon-dark); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 .link-button {
   font: inherit; background: none; border: 0; padding: 0; cursor: pointer;
-  color: var(--maroon); text-decoration: underline;
+  color: var(--accent); text-decoration: underline;
 }
 
 /* ---------- Forms ---------- */
@@ -134,13 +200,13 @@ a:hover { color: var(--maroon-dark); }
 .field { display: grid; gap: .3rem; }
 .field > label, .field > .label { font-weight: 600; }
 .form input:not([type="checkbox"]):not([type="radio"]), .form select, .form textarea {
-  width: 100%; font: inherit; color: inherit; background: #fff;
+  width: 100%; font: inherit; color: inherit; background: var(--input);
   padding: .6rem .75rem; border: 1px solid var(--field); border-radius: 6px;
 }
 .form textarea { min-height: 6rem; resize: vertical; }
-.form input:focus, .form select:focus, .form textarea:focus { border-color: var(--maroon); }
+.form input:focus, .form select:focus, .form textarea:focus { border-color: var(--accent); }
 .check { display: flex; align-items: center; gap: .5rem; font-weight: 500; }
-.check input { width: 1.15rem; height: 1.15rem; accent-color: var(--maroon); }
+.check input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
 .checks { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
 .hint { font-size: .88rem; color: var(--muted); margin: 0; }
 fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -150,9 +216,9 @@ fieldset.field legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .alert, .error {
   margin: 0; padding: .65rem .85rem; border-radius: 6px; border: 1px solid;
 }
-.error, .alert-error { color: var(--red); background: var(--red-tint); border-color: #f3b8c0; }
-.alert-success { color: var(--green); background: var(--green-tint); border-color: #b9dcc1; }
-.alert-info { color: var(--ink); background: var(--gold-tint); border-color: #ecd49a; }
+.error, .alert-error { color: var(--red); background: var(--red-tint); border-color: var(--red-line); }
+.alert-success { color: var(--green); background: var(--green-tint); border-color: var(--green-line); }
+.alert-info { color: var(--ink); background: var(--gold-tint); border-color: var(--gold-line); }
 .empty-state {
   padding: 1.25rem; text-align: center; color: var(--muted);
   border: 1px dashed var(--line); border-radius: var(--radius); background: var(--card);
@@ -164,9 +230,9 @@ fieldset.field legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
   font-size: .78rem; font-weight: 600; line-height: 1.5;
   border: 1px solid var(--line); background: var(--paper); color: var(--ink);
 }
-.badge-done { background: var(--green-tint); border-color: #b9dcc1; color: var(--green); }
-.badge-current { background: var(--gold-tint); border-color: #ecd49a; color: var(--gold-dark); }
-.badge-off { background: var(--red-tint); border-color: #f3b8c0; color: var(--red); }
+.badge-done { background: var(--green-tint); border-color: var(--green-line); color: var(--green); }
+.badge-current { background: var(--gold-tint); border-color: var(--gold-line); color: var(--gold-dark); }
+.badge-off { background: var(--red-tint); border-color: var(--red-line); color: var(--red); }
 
 /* ---------- Log in and Register ---------- */
 .auth-main { display: grid; justify-items: center; padding: 2.5rem 1rem 3rem; }
@@ -198,11 +264,11 @@ table.data.wide { min-width: 40rem; }
 dialog.modal {
   width: min(560px, 100% - 2rem); padding: 0; border: 0;
   border-radius: var(--radius); box-shadow: 0 12px 40px rgba(34, 30, 32, .3);
-  color: var(--ink);
+  color: var(--ink); background: var(--card);
 }
-dialog.modal::backdrop { background: rgba(34, 30, 32, .45); }
+dialog.modal::backdrop { background: var(--backdrop); }
 .modal-body { padding: 1.35rem 1.5rem; }
-.modal-body h2 { font-family: var(--font-head); color: var(--maroon-dark); font-size: 1.3rem; margin: 0 0 .75rem; }
+.modal-body h2 { font-family: var(--font-head); color: var(--heading); font-size: 1.3rem; margin: 0 0 .75rem; }
 /* In pop-up forms the gaps between fields do the spacing. */
 .modal-body.form h2, .modal-body.form > p { margin: 0; }
 .modal-body.form h2 + p { margin-top: -.5rem; }
@@ -231,15 +297,15 @@ dialog.modal::backdrop { background: rgba(34, 30, 32, .45); }
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: .75rem .85rem;
 }
-.stepper-tab:hover { border-color: var(--maroon); }
-.stepper-tab[aria-selected="true"] { border-color: var(--maroon); background: var(--maroon-tint); box-shadow: inset 4px 0 0 var(--maroon); }
+.stepper-tab:hover { border-color: var(--accent); }
+.stepper-tab[aria-selected="true"] { border-color: var(--accent); background: var(--maroon-tint); box-shadow: inset 4px 0 0 var(--accent); }
 /* The circle in front of each step: a check mark when completed, otherwise its number. */
 .step-icon {
   flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem;
-  border-radius: 50%; border: 2px solid var(--field); background: #fff;
+  border-radius: 50%; border: 2px solid var(--field); background: var(--card);
   color: var(--muted); font-weight: 700; font-size: .9rem;
 }
-.is-completed .step-icon { background: var(--green); border-color: var(--green); color: #fff; }
+.is-completed .step-icon { background: var(--green-fill); border-color: var(--green-fill); color: #fff; }
 .is-current .step-icon { background: var(--maroon); border-color: var(--maroon); color: #fff; }
 .step-name { display: block; font-weight: 600; line-height: 1.3; }
 .step-state { display: block; margin-top: .15rem; font-size: .85rem; color: var(--muted); }
@@ -256,7 +322,7 @@ dialog.modal::backdrop { background: rgba(34, 30, 32, .45); }
 .checklist { border: 0; padding: 0; margin: 1.25rem 0 0; min-width: 0; }
 .checklist legend {
   padding: 0; margin-bottom: .5rem;
-  font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; color: var(--maroon-dark);
+  font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; color: var(--heading);
 }
 .check-item {
   display: flex; align-items: flex-start; gap: .75rem; cursor: pointer;
@@ -264,7 +330,7 @@ dialog.modal::backdrop { background: rgba(34, 30, 32, .45); }
 }
 .check-item + .check-item { margin-top: .5rem; }
 .check-item.is-checked { background: var(--paper); }
-.check-item input { flex: none; width: 1.25rem; height: 1.25rem; margin: .15rem 0 0; accent-color: var(--maroon); cursor: pointer; }
+.check-item input { flex: none; width: 1.25rem; height: 1.25rem; margin: .15rem 0 0; accent-color: var(--accent); cursor: pointer; }
 .check-item input:disabled { cursor: not-allowed; }
 .check-item small { display: block; color: var(--muted); font-size: .88rem; }
 .step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.25rem; }
@@ -285,8 +351,8 @@ dialog.modal::backdrop { background: rgba(34, 30, 32, .45); }
   font: inherit; font-weight: 600; cursor: pointer; background: none; border: 0;
   padding: .7rem 1rem; margin-bottom: -1px; color: var(--muted); border-bottom: 3px solid transparent;
 }
-.tabs-bar [role="tab"]:hover { color: var(--maroon-dark); }
-.tabs-bar [role="tab"][aria-selected="true"] { color: var(--maroon); border-bottom-color: var(--maroon); }
+.tabs-bar [role="tab"]:hover { color: var(--accent-strong); }
+.tabs-bar [role="tab"][aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
 .segmented { display: inline-flex; flex-wrap: wrap; background: var(--card); border: 1px solid var(--field); border-radius: 6px; overflow: hidden; }
 .segmented button { font: inherit; cursor: pointer; background: none; border: 0; padding: .5rem .9rem; color: var(--ink); }
@@ -296,7 +362,7 @@ dialog.modal::backdrop { background: rgba(34, 30, 32, .45); }
 .content-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
 .content-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .5rem 1rem; }
 .content-head .eyebrow { margin-bottom: .1rem; }
-.content-title { margin: 0; font-family: var(--font-head); font-size: 1.2rem; line-height: 1.3; color: var(--maroon-dark); }
+.content-title { margin: 0; font-family: var(--font-head); font-size: 1.2rem; line-height: 1.3; color: var(--heading); }
 .content-title .badge { margin-left: .5rem; vertical-align: middle; font-family: var(--font-body); }
 .content-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
 .content-meta { margin: .5rem 0 0; color: var(--muted); font-size: .92rem; }
@@ -327,9 +393,9 @@ dialog.modal::backdrop { background: rgba(34, 30, 32, .45); }
 .toolbar-search label { font-weight: 600; }
 .toolbar-search input {
   font: inherit; width: 15rem; max-width: 100%; padding: .5rem .7rem;
-  border: 1px solid var(--field); border-radius: 6px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--field); border-radius: 6px; background: var(--input); color: var(--ink);
 }
-.toolbar-search input:focus { border-color: var(--maroon); }
+.toolbar-search input:focus { border-color: var(--accent); }
 .cell-main { display: block; font-weight: 600; }
 .cell-sub { display: block; font-size: .88rem; color: var(--muted); }
 table.data tr.is-disabled td { background: var(--paper); }
@@ -343,7 +409,7 @@ table.data tbody th { text-transform: none; letter-spacing: 0; font-size: inheri
 /* Chart rules: bars in one colour (--chart) with a lighter track, at most
    24px thick, square at the zero line and rounded at the end; hairline
    gridlines; all chart text in the body font and the normal text colours. */
-.section-title { font-family: var(--font-head); color: var(--maroon-dark); font-size: 1.35rem; line-height: 1.2; margin: 2rem 0 .85rem; }
+.section-title { font-family: var(--font-head); color: var(--heading); font-size: 1.35rem; line-height: 1.2; margin: 2rem 0 .85rem; }
 #report > .section-title:first-child { margin-top: 0; }
 .stat-row { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 1rem; }
 .stat { padding: 1rem 1.15rem; }
@@ -386,7 +452,7 @@ table.data tbody th { text-transform: none; letter-spacing: 0; font-size: inheri
 .chart-tip strong { display: block; font-size: .95rem; color: var(--ink); }
 .chart-tip span { color: var(--muted); }
 .table-twin { margin-top: 1rem; }
-.table-twin summary { cursor: pointer; font-weight: 600; color: var(--maroon); }
+.table-twin summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .table-twin .table-wrap { margin-top: .75rem; }
 
 @media (max-width: 640px) {

@@ -19,6 +19,7 @@ A web-based enrollment walkthrough and campus orientation system for Emilio Agui
 - **Everyone**, even without an account, can read the **Orientation Guide & FAQs** (Fig 8): offices, campus policies and a searchable list of questions.
 - **Staff** use **Manage Content** (Fig 9) to add, edit, reorder and delete the enrollment steps and their checklists, and the orientation items. Students see the changes the next time they open the page.
 - **Admins** can do everything staff can. They also manage **User Accounts** (add staff and admin accounts, change roles, disable accounts) and see the **Usage Reports** (how many students use the system, how far they are, and recent activity).
+- **Dark mode** on every page. It follows the computer's light or dark setting, and the **Dark mode** button in the top bar switches it. The browser remembers the choice.
 
 ## Running the Project Locally
 You need [Node.js](https://nodejs.org/) 18 or newer and MySQL (the MySQL in XAMPP works).

@@ -4,6 +4,7 @@
 //   App.h("p", { class: "x" }, "text") builds an element. Text is always shown as text, never run as HTML,
 //                                      so whatever staff or students type can't break or attack the page.
 //   App.confirmAction({...})          asks "Are you sure?" in a pop-up before something is deleted
+// The top bar also has the "Dark mode" button (the colours are chosen by js/theme.js).
 const App = (() => {
   "use strict";
 
@@ -90,9 +91,13 @@ const App = (() => {
         h("li", {}, h("a", { href, "aria-current": pageName(href) === here ? "page" : null }, label))
       ))
     );
-    const account = user && h("div", { class: "account" },
-      h("span", {}, user.fullName, " ", h("span", { class: "badge" }, ROLES[user.role] || user.role)),
-      h("button", { type: "button", class: "btn btn-small btn-on-dark", onclick: logOut }, "Log Out")
+    const account = h("div", { class: "account" },
+      user && h("span", {}, user.fullName, " ", h("span", { class: "badge" }, ROLES[user.role] || user.role)),
+      // The buttons stay together, so on a narrow phone they move under the name as a pair.
+      h("div", { class: "account-actions" },
+        themeButton(),
+        user && h("button", { type: "button", class: "btn btn-small btn-on-dark", onclick: logOut }, "Log Out")
+      )
     );
 
     setContent(bar, h("div", { class: "wrap topbar-inner" },
@@ -100,6 +105,38 @@ const App = (() => {
       nav,
       account
     ));
+  }
+
+  // A toggle button: "pressed" means dark mode is on. The choice is
+  // remembered in this browser (js/theme.js).
+  function themeButton() {
+    if (!window.Theme) return null; // the page doesn't load js/theme.js
+    return h("button", {
+      type: "button", class: "btn btn-small btn-on-dark theme-toggle", "aria-pressed": String(isDark()),
+      onclick: () => window.Theme.set(isDark() ? "light" : "dark")
+    }, moonIcon(), "Dark mode");
+  }
+
+  function isDark() {
+    return Boolean(window.Theme) && window.Theme.current() === "dark";
+  }
+
+  // The theme can also change by itself (the computer's setting, or another tab).
+  window.addEventListener("themechange", () => {
+    for (const button of document.querySelectorAll(".theme-toggle")) {
+      button.setAttribute("aria-pressed", String(isDark()));
+    }
+  });
+
+  function moonIcon() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z");
+    svg.append(path);
+    return svg;
   }
 
   async function logOut() {
