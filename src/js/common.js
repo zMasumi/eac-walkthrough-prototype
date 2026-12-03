@@ -13,8 +13,8 @@ const App = (() => {
   // The top bar's links for each role.
   const NAV = {
     student: [["dashboard.html", "Dashboard"], ["walkthrough.html", "My Walkthrough"], ["orientation.html", "Orientation & FAQs"]],
-    staff: [["dashboard.html", "Dashboard"], ["orientation.html", "Orientation & FAQs"]],
-    admin: [["dashboard.html", "Dashboard"], ["orientation.html", "Orientation & FAQs"]],
+    staff: [["dashboard.html", "Dashboard"], ["staff.html", "Manage Content"], ["orientation.html", "Orientation & FAQs"]],
+    admin: [["dashboard.html", "Dashboard"], ["staff.html", "Manage Content"], ["orientation.html", "Orientation & FAQs"]],
     visitor: [["orientation.html", "Orientation & FAQs"], ["login.html", "Log In"], ["register.html", "Register"]]
   };
 
@@ -144,10 +144,12 @@ const App = (() => {
     if (main) main.prepend(h("p", { class: "alert alert-error", role: "alert" }, text));
   }
 
+  let dialogCount = 0;
+
   // Asks the user to confirm, in a pop-up. Resolves to true if they click the confirm button.
   function confirmAction({ title, message, confirmLabel = "Delete", danger = true }) {
     return new Promise((resolve) => {
-      const titleId = `confirm-${Date.now()}`;
+      const titleId = `dialog-${++dialogCount}`;
       const dialog = h("dialog", { class: "modal", "aria-labelledby": titleId },
         h("form", { method: "dialog", class: "modal-body" },
           h("h2", { id: titleId }, title),
@@ -165,6 +167,100 @@ const App = (() => {
       document.body.append(dialog);
       dialog.showModal();
     });
+  }
+
+  // A pop-up form, e.g. for adding or editing a step.
+  //   fields: [{ name, label, type, required, max, hint, options }]
+  //     type: "text" (the default), "textarea", "select", "password",
+  //           "checkboxes" (several choices, gives a list) or "switch" (one checkbox, gives true/false)
+  //     options (select and checkboxes): [[value, label], ...]
+  //   values: what the fields start with, e.g. { title: "Advising" }
+  //   onSave(values): saves them. If it fails, its message is shown in the
+  //   pop-up and the pop-up stays open, so nothing typed is lost.
+  //   focusAfter(): optional, gives the element to put the keyboard focus on
+  //   after saving (when the page was redrawn, the button that opened the pop-up is gone).
+  function formDialog({ title, intro, fields, values = {}, saveLabel = "Save", onSave, focusAfter }) {
+    const formId = `dialog-${++dialogCount}`;
+    const inputs = {};
+    const error = h("p", { class: "alert alert-error", role: "alert", hidden: true });
+    const saveButton = h("button", { type: "submit", class: "btn btn-primary" }, saveLabel);
+
+    const form = h("form", { class: "modal-body form" },
+      h("h2", { id: `${formId}-title` }, title),
+      intro ? h("p", { class: "muted" }, intro) : null,
+      fields.map((field) => formField(field, values[field.name], inputs, formId)),
+      error,
+      h("div", { class: "modal-actions" },
+        h("button", { type: "button", class: "btn btn-secondary", onclick: () => dialog.close() }, "Cancel"),
+        saveButton
+      )
+    );
+    const dialog = h("dialog", { class: "modal", "aria-labelledby": `${formId}-title` }, form);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      saveButton.disabled = true;
+      error.hidden = true;
+      try {
+        await onSave(readForm(fields, inputs));
+      } catch (err) {
+        showMessage(error, err.message);
+        saveButton.disabled = false;
+        return;
+      }
+      dialog.close();
+      const target = focusAfter && focusAfter();
+      if (target) target.focus();
+    });
+    dialog.addEventListener("close", () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  function formField(field, value, inputs, formId) {
+    const id = `${formId}-${field.name}`;
+    const hintId = field.hint ? `${id}-hint` : null;
+    const hint = field.hint ? h("p", { class: "hint", id: hintId }, field.hint) : null;
+
+    if (field.type === "checkboxes") {
+      const chosen = value || [];
+      inputs[field.name] = field.options.map(([optionValue]) =>
+        h("input", { type: "checkbox", value: optionValue, checked: chosen.includes(optionValue) }));
+      return h("fieldset", { class: "field" },
+        h("legend", {}, field.label),
+        h("div", { class: "checks" }, field.options.map(([, optionLabel], index) =>
+          h("label", { class: "check" }, inputs[field.name][index], optionLabel))),
+        hint
+      );
+    }
+    if (field.type === "switch") {
+      inputs[field.name] = h("input", { type: "checkbox", id, checked: value !== false });
+      return h("div", { class: "field" }, h("label", { class: "check", for: id }, inputs[field.name], field.label), hint);
+    }
+
+    let input;
+    const common = { id, name: field.name, required: field.required, "aria-describedby": hintId };
+    if (field.type === "textarea") {
+      input = h("textarea", { ...common, maxlength: field.max, rows: "5" });
+    } else if (field.type === "select") {
+      input = h("select", common, field.options.map(([optionValue, optionLabel]) => h("option", { value: optionValue }, optionLabel)));
+    } else {
+      input = h("input", { ...common, type: field.type || "text", maxlength: field.max, autocomplete: field.autocomplete || "off" });
+    }
+    if (value !== undefined && value !== null) input.value = value;
+    inputs[field.name] = input;
+    return h("div", { class: "field" }, h("label", { for: id }, field.label), input, hint);
+  }
+
+  function readForm(fields, inputs) {
+    const values = {};
+    for (const field of fields) {
+      const input = inputs[field.name];
+      if (field.type === "checkboxes") values[field.name] = input.filter((box) => box.checked).map((box) => box.value);
+      else if (field.type === "switch") values[field.name] = input.checked;
+      else values[field.name] = input.value;
+    }
+    return values;
   }
 
   // A progress bar filled to percent (0-100). labelledBy: the id of its title.
@@ -200,6 +296,6 @@ const App = (() => {
   return {
     ENROLLEE_TYPES, ROLES,
     api, getCurrentUser, requirePage, renderTopbar, logOut,
-    h, setContent, showMessage, showPageError, confirmAction, progressBar, formatDate, formatDateTime
+    h, setContent, showMessage, showPageError, confirmAction, formDialog, progressBar, formatDate, formatDateTime
   };
 })();

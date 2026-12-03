@@ -91,13 +91,57 @@ function sampleSteps() {
 function fakeSteps(rows = sampleSteps()) {
   const byOrder = (a, b) => a.step_order - b.step_order || a.id - b.id;
   const bySortOrder = (a, b) => a.sort_order - b.sort_order || a.id - b.id;
+  const nextId = (list) => Math.max(100, ...list.map((row) => row.id)) + 1;
+  const allRequirements = () => rows.flatMap((step) => step.requirements);
+  const ofType = (enrolleeType) => rows.filter((step) => step.enrollee_type === enrolleeType).sort(byOrder);
+  const withoutChecklist = ({ requirements, ...step }) => ({ ...step });
+
   return {
     rows,
     async getSteps(enrolleeType) {
-      return rows
-        .filter((step) => step.enrollee_type === enrolleeType)
-        .sort(byOrder)
-        .map((step) => ({ ...step, requirements: [...step.requirements].sort(bySortOrder) }));
+      return ofType(enrolleeType).map((step) => ({ ...step, requirements: [...step.requirements].sort(bySortOrder) }));
+    },
+    async getStep(id) {
+      const step = rows.find((row) => row.id === id);
+      return step ? withoutChecklist(step) : null;
+    },
+    async createStep({ enrolleeType, title, instructions, office, location, hours }) {
+      const id = nextId(rows);
+      const step_order = Math.max(0, ...ofType(enrolleeType).map((step) => step.step_order)) + 1;
+      rows.push({ id, enrollee_type: enrolleeType, step_order, title, instructions, office, location, hours, requirements: [] });
+      return id;
+    },
+    async updateStep(id, fields) {
+      Object.assign(rows.find((row) => row.id === id), fields);
+    },
+    async deleteStep(id) {
+      rows.splice(rows.findIndex((row) => row.id === id), 1);
+    },
+    async moveStep(id, direction) {
+      const step = rows.find((row) => row.id === id);
+      const list = ofType(step.enrollee_type);
+      const from = list.indexOf(step);
+      const to = direction === "up" ? from - 1 : from + 1;
+      if (to < 0 || to >= list.length) return;
+      [list[from], list[to]] = [list[to], list[from]];
+      list.forEach((row, index) => { row.step_order = index + 1; });
+    },
+    async getRequirement(id) {
+      const requirement = allRequirements().find((row) => row.id === id);
+      return requirement ? { ...requirement } : null;
+    },
+    async createRequirement(stepId, { label, details }) {
+      const step = rows.find((row) => row.id === stepId);
+      const id = nextId(allRequirements());
+      const sort_order = Math.max(0, ...step.requirements.map((row) => row.sort_order)) + 1;
+      step.requirements.push({ id, step_id: stepId, label, details, sort_order });
+      return id;
+    },
+    async updateRequirement(id, fields) {
+      Object.assign(allRequirements().find((row) => row.id === id), fields);
+    },
+    async deleteRequirement(id) {
+      for (const step of rows) step.requirements = step.requirements.filter((row) => row.id !== id);
     }
   };
 }
@@ -161,6 +205,22 @@ function fakeOrientation(rows = sampleOrientation()) {
         .filter((item) => !text || [item.title, item.body, item.keywords, item.location].join(" ").toLowerCase().includes(text))
         .sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || a.sort_order - b.sort_order || a.id - b.id)
         .map((item) => ({ ...item, audience: [...item.audience] }));
+    },
+    async getItem(id) {
+      const item = rows.find((row) => row.id === id);
+      return item ? { ...item, audience: [...item.audience] } : null;
+    },
+    async createItem({ isActive, ...fields }) {
+      const id = Math.max(0, ...rows.map((row) => row.id)) + 1;
+      const sort_order = Math.max(0, ...rows.filter((row) => row.category === fields.category).map((row) => row.sort_order)) + 1;
+      rows.push({ id, ...fields, sort_order, is_active: isActive });
+      return id;
+    },
+    async updateItem(id, { isActive, ...fields }) {
+      Object.assign(rows.find((row) => row.id === id), fields, { is_active: isActive });
+    },
+    async deleteItem(id) {
+      rows.splice(rows.findIndex((row) => row.id === id), 1);
     }
   };
 }

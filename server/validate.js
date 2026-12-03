@@ -1,6 +1,6 @@
 // Checks for what the browser sends. A problem throws an InputError, and the
 // error handler in app.js turns it into an answer like
-// { "error": "Title is required." } that the page shows to the user.
+// { "error": "Please enter the title." } that the page shows to the user.
 
 // Must match the ENUM columns in the database/*.sql files.
 const ENROLLEE_TYPES = ["new", "transferee", "returnee"];
@@ -19,12 +19,12 @@ class InputError extends Error {
 function text(body, field, { label, required = false, max = 255 }) {
   const value = body[field];
   if (value === undefined || value === null || value === "") {
-    if (required) throw new InputError(`${label} is required.`);
+    if (required) throw new InputError(`Please enter the ${label.toLowerCase()}.`);
     return "";
   }
   if (typeof value !== "string") throw new InputError(`${label} must be text.`);
   const trimmed = value.trim();
-  if (required && !trimmed) throw new InputError(`${label} is required.`);
+  if (required && !trimmed) throw new InputError(`Please enter the ${label.toLowerCase()}.`);
   if (trimmed.length > max) throw new InputError(`${label} must be ${max} characters or fewer.`);
   return trimmed;
 }

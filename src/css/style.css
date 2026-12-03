@@ -236,7 +236,7 @@ dialog.modal::backdrop { background: rgba(34, 30, 32, .45); }
 .step-state { display: block; margin-top: .15rem; font-size: .85rem; color: var(--muted); }
 .step-title:focus { outline: none; }
 .step-title:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.step-instructions { max-width: 65ch; }
+.step-instructions { max-width: 65ch; white-space: pre-line; }
 .step-where {
   display: grid; gap: .35rem; margin: 1rem 0; padding: .85rem 1rem;
   background: var(--paper); border-radius: 6px;
@@ -269,3 +269,35 @@ dialog.modal::backdrop { background: rgba(34, 30, 32, .45); }
   .step-where div { grid-template-columns: 1fr; gap: 0; }
 }
 .card-actions { margin: 1rem 0 0; }
+
+/* ---------- Manage Content (Fig 9) ---------- */
+.tabs-bar { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--line); margin-bottom: 1.25rem; }
+.tabs-bar [role="tab"] {
+  font: inherit; font-weight: 600; cursor: pointer; background: none; border: 0;
+  padding: .7rem 1rem; margin-bottom: -1px; color: var(--muted); border-bottom: 3px solid transparent;
+}
+.tabs-bar [role="tab"]:hover { color: var(--maroon-dark); }
+.tabs-bar [role="tab"][aria-selected="true"] { color: var(--maroon); border-bottom-color: var(--maroon); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.segmented { display: inline-flex; flex-wrap: wrap; background: var(--card); border: 1px solid var(--field); border-radius: 6px; overflow: hidden; }
+.segmented button { font: inherit; cursor: pointer; background: none; border: 0; padding: .5rem .9rem; color: var(--ink); }
+.segmented button + button { border-left: 1px solid var(--field); }
+.segmented button:hover { background: var(--maroon-tint); }
+.segmented button[aria-pressed="true"] { background: var(--maroon); color: #fff; }
+.content-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.content-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .5rem 1rem; }
+.content-head .eyebrow { margin-bottom: .1rem; }
+.content-title { margin: 0; font-family: var(--font-head); font-size: 1.2rem; line-height: 1.3; color: var(--maroon-dark); }
+.content-title .badge { margin-left: .5rem; vertical-align: middle; font-family: var(--font-body); }
+.content-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.content-meta { margin: .5rem 0 0; color: var(--muted); font-size: .92rem; }
+.content-text { margin: .6rem 0 0; max-width: 75ch; white-space: pre-line; }
+.content-card.is-hidden { background: var(--paper); border-style: dashed; }
+.checklist-editor { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--line); }
+.checklist-editor h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.checklist-editor ul { list-style: none; margin: 0 0 .75rem; padding: 0; display: grid; gap: .4rem; }
+.checklist-editor li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem;
+  padding: .5rem .7rem; background: var(--paper); border-radius: 6px;
+}
+.checklist-editor small { display: block; color: var(--muted); font-size: .88rem; }

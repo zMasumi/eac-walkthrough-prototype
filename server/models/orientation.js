@@ -34,10 +34,42 @@ async function listItems({ category, q, includeHidden = false } = {}) {
   return rows.map(toItem);
 }
 
+async function getItem(id) {
+  const [rows] = await pool.execute(
+    `SELECT id, category, title, body, location, hours, audience, keywords, sort_order, is_active
+       FROM orientation_items WHERE id = ?`,
+    [id]
+  );
+  return rows.length > 0 ? toItem(rows[0]) : null;
+}
+
+// Adds an item at the end of its category. Returns its id.
+async function createItem({ category, title, body, location, hours, audience, keywords, isActive }) {
+  const [result] = await pool.execute(
+    `INSERT INTO orientation_items (category, title, body, location, hours, audience, keywords, is_active, sort_order)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(MAX(sort_order), 0) + 1 FROM orientation_items WHERE category = ?`,
+    [category, title, body, location, hours, audience.join(","), keywords, isActive ? 1 : 0, category]
+  );
+  return result.insertId;
+}
+
+async function updateItem(id, { category, title, body, location, hours, audience, keywords, isActive }) {
+  await pool.execute(
+    `UPDATE orientation_items
+        SET category = ?, title = ?, body = ?, location = ?, hours = ?, audience = ?, keywords = ?, is_active = ?
+      WHERE id = ?`,
+    [category, title, body, location, hours, audience.join(","), keywords, isActive ? 1 : 0, id]
+  );
+}
+
+async function deleteItem(id) {
+  await pool.execute("DELETE FROM orientation_items WHERE id = ?", [id]);
+}
+
 // MySQL gives the audience (a SET column) as "new,transferee". The pages want
 // ["new", "transferee"].
 function toItem(row) {
   return { ...row, audience: row.audience ? row.audience.split(",") : [], is_active: Boolean(row.is_active) };
 }
 
-module.exports = { listItems };
+module.exports = { listItems, getItem, createItem, updateItem, deleteItem };

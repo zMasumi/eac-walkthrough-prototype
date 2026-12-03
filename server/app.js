@@ -8,6 +8,7 @@ const session = require("express-session");
 const { createAuthRouter } = require("./routes/auth");
 const { createWalkthroughRouter } = require("./routes/walkthrough");
 const { createOrientationRouter } = require("./routes/orientation");
+const { createStaffRouter } = require("./routes/staff");
 const { refreshSessionUser, requireRolePage } = require("./middleware/requireLogin");
 
 const PUBLIC_DIR = path.join(__dirname, "..", "src");
@@ -23,7 +24,8 @@ const MODEL_NAMES = ["users", "activity", "steps", "progress", "orientation"];
 // page in src/ (login, register, orientation) is open to everyone.
 const PROTECTED_PAGES = {
   dashboard: ["student", "staff", "admin"],
-  walkthrough: ["student"]
+  walkthrough: ["student"],
+  staff: ["staff", "admin"]
 };
 
 function createApp(options = {}) {
@@ -36,7 +38,7 @@ function createApp(options = {}) {
 
   const app = express();
 
-  app.use(express.json({ limit: "10kb" }));
+  app.use(express.json({ limit: "32kb" }));
 
   // Login sessions: the browser only keeps a session ID cookie, and the user's
   // details stay on the server. Sessions are kept in memory, so restarting the
@@ -61,6 +63,7 @@ function createApp(options = {}) {
   app.use("/api/auth", createAuthRouter({ ...models, sessionCookie: SESSION_COOKIE }));
   app.use("/api/walkthrough", createWalkthroughRouter(models));
   app.use("/api/orientation", createOrientationRouter(models));
+  app.use("/api/staff", createStaffRouter(models));
   app.use("/api", (req, res) => {
     res.status(404).json({ error: "Not found." });
   });
