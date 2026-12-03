@@ -14,7 +14,10 @@ const App = (() => {
   const NAV = {
     student: [["dashboard.html", "Dashboard"], ["walkthrough.html", "My Walkthrough"], ["orientation.html", "Orientation & FAQs"]],
     staff: [["dashboard.html", "Dashboard"], ["staff.html", "Manage Content"], ["orientation.html", "Orientation & FAQs"]],
-    admin: [["dashboard.html", "Dashboard"], ["staff.html", "Manage Content"], ["orientation.html", "Orientation & FAQs"]],
+    admin: [
+      ["dashboard.html", "Dashboard"], ["users.html", "User Accounts"], ["reports.html", "Usage Reports"],
+      ["staff.html", "Manage Content"], ["orientation.html", "Orientation & FAQs"]
+    ],
     visitor: [["orientation.html", "Orientation & FAQs"], ["login.html", "Log In"], ["register.html", "Register"]]
   };
 

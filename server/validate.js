@@ -2,6 +2,8 @@
 // error handler in app.js turns it into an answer like
 // { "error": "Please enter the title." } that the page shows to the user.
 
+const bcrypt = require("bcryptjs");
+
 // Must match the ENUM columns in the database/*.sql files.
 const ENROLLEE_TYPES = ["new", "transferee", "returnee"];
 const ROLES = ["student", "staff", "admin"];
@@ -51,4 +53,15 @@ function parseId(value, what) {
   return number;
 }
 
-module.exports = { ENROLLEE_TYPES, ROLES, EMAIL_PATTERN, InputError, text, oneOf, yesNo, parseId };
+// The rules for a new account's name, email and password, used by the
+// Register page and by admins adding accounts. Returns what's wrong, or null.
+function accountProblem({ fullName, email, password }) {
+  if (fullName.trim().length > 100) return "Full name must be 100 characters or fewer.";
+  if (email.trim().length > 100) return "Email must be 100 characters or fewer.";
+  if (!EMAIL_PATTERN.test(email.trim())) return "Please enter a valid email address.";
+  if (password.length < 8) return "Password must be at least 8 characters.";
+  if (bcrypt.truncates(password)) return "Password must be 72 characters or fewer.";
+  return null;
+}
+
+module.exports = { ENROLLEE_TYPES, ROLES, EMAIL_PATTERN, InputError, text, oneOf, yesNo, parseId, accountProblem };

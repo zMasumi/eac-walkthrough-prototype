@@ -7,7 +7,7 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const { requireLogin, sessionUser } = require("../middleware/requireLogin");
-const { ENROLLEE_TYPES, EMAIL_PATTERN } = require("../validate");
+const { ENROLLEE_TYPES, accountProblem } = require("../validate");
 
 // Checked when the email is not registered, so that a wrong email takes as long
 // as a wrong password and the answer doesn't reveal which emails have accounts.
@@ -105,11 +105,8 @@ function checkRegistration({ fullName, email, password, enrolleeType }) {
   if (!allText || !fullName.trim() || !email.trim() || !password || !enrolleeType) {
     return "Please fill in all fields.";
   }
-  if (fullName.trim().length > 100) return "Full name must be 100 characters or fewer.";
-  if (email.trim().length > 100) return "Email must be 100 characters or fewer.";
-  if (!EMAIL_PATTERN.test(email.trim())) return "Please enter a valid email address.";
-  if (password.length < 8) return "Password must be at least 8 characters.";
-  if (bcrypt.truncates(password)) return "Password must be 72 characters or fewer.";
+  const problem = accountProblem({ fullName, email, password });
+  if (problem) return problem;
   if (!ENROLLEE_TYPES.includes(enrolleeType)) return "Please choose an enrollee type.";
   return null;
 }

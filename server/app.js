@@ -9,6 +9,7 @@ const { createAuthRouter } = require("./routes/auth");
 const { createWalkthroughRouter } = require("./routes/walkthrough");
 const { createOrientationRouter } = require("./routes/orientation");
 const { createStaffRouter } = require("./routes/staff");
+const { createAdminRouter } = require("./routes/admin");
 const { refreshSessionUser, requireRolePage } = require("./middleware/requireLogin");
 
 const PUBLIC_DIR = path.join(__dirname, "..", "src");
@@ -18,14 +19,16 @@ const TWO_HOURS = 2 * 60 * 60 * 1000;
 // The database queries the app uses, one file each in server/models/. The
 // tests replace every one of them with a fake (tests/helpers/testApp.js), so
 // they never touch the real database.
-const MODEL_NAMES = ["users", "activity", "steps", "progress", "orientation"];
+const MODEL_NAMES = ["users", "activity", "steps", "progress", "orientation", "reports"];
 
 // Pages that need a login, and the roles that may open each one. Every other
 // page in src/ (login, register, orientation) is open to everyone.
 const PROTECTED_PAGES = {
   dashboard: ["student", "staff", "admin"],
   walkthrough: ["student"],
-  staff: ["staff", "admin"]
+  staff: ["staff", "admin"],
+  users: ["admin"],
+  reports: ["admin"]
 };
 
 function createApp(options = {}) {
@@ -64,6 +67,7 @@ function createApp(options = {}) {
   app.use("/api/walkthrough", createWalkthroughRouter(models));
   app.use("/api/orientation", createOrientationRouter(models));
   app.use("/api/staff", createStaffRouter(models));
+  app.use("/api/admin", createAdminRouter(models));
   app.use("/api", (req, res) => {
     res.status(404).json({ error: "Not found." });
   });

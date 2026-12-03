@@ -6,7 +6,11 @@
   --maroon: #6b1d2a;
   --maroon-dark: #4d1320;
   --maroon-light: #eedfe2;   /* unfilled part of progress bars */
+  --chart: #8a2a3b;          /* bars in charts and progress bars: the maroon, one step lighter,
+                                as the chart colour rules ask (it must not look like text) */
   --maroon-tint: #f8f0f2;
+  --grid: #e9e6e9;           /* chart gridlines: hairlines that stay in the background */
+  --axis: #c3bec2;           /* the chart's zero line */
   --gold: #c8962e;
   --gold-dark: #85601a;      /* gold that is dark enough for small text */
   --gold-tint: #fff6df;
@@ -177,16 +181,18 @@ fieldset.field legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .meter { display: grid; gap: .45rem; }
 .meter-figure { font-size: 2.6rem; font-weight: 600; line-height: 1; margin: 0; }
 .meter-track { height: .75rem; background: var(--maroon-light); border-radius: 999px; overflow: hidden; }
-.meter-fill { height: 100%; background: var(--maroon); border-radius: 999px; transition: width .3s ease; }
+.meter-fill { height: 100%; background: var(--chart); border-radius: 999px; transition: width .3s ease; }
 .meter-caption { margin: 0; color: var(--muted); font-size: .95rem; }
 
 /* ---------- Tables (admin pages) ---------- */
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 table.data { width: 100%; border-collapse: collapse; font-size: .95rem; }
 table.data th, table.data td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
 table.data th { font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--paper); }
 table.data tr:last-child td { border-bottom: 0; }
 table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
+/* Tables with many columns scroll sideways on phones instead of squeezing. */
+table.data.wide { min-width: 40rem; }
 
 /* ---------- Pop-up windows (confirmations and edit forms) ---------- */
 dialog.modal {
@@ -197,6 +203,9 @@ dialog.modal {
 dialog.modal::backdrop { background: rgba(34, 30, 32, .45); }
 .modal-body { padding: 1.35rem 1.5rem; }
 .modal-body h2 { font-family: var(--font-head); color: var(--maroon-dark); font-size: 1.3rem; margin: 0 0 .75rem; }
+/* In pop-up forms the gaps between fields do the spacing. */
+.modal-body.form h2, .modal-body.form > p { margin: 0; }
+.modal-body.form h2 + p { margin-top: -.5rem; }
 .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
 
 .site-foot { border-top: 1px solid var(--line); padding-block: 1.25rem; color: var(--muted); font-size: .9rem; }
@@ -301,3 +310,75 @@ dialog.modal::backdrop { background: rgba(34, 30, 32, .45); }
   padding: .5rem .7rem; background: var(--paper); border-radius: 6px;
 }
 .checklist-editor small { display: block; color: var(--muted); font-size: .88rem; }
+
+/* ---------- Admin: user accounts ---------- */
+.toolbar-search { display: flex; align-items: center; gap: .5rem; }
+.toolbar-search label { font-weight: 600; }
+.toolbar-search input {
+  font: inherit; width: 15rem; max-width: 100%; padding: .5rem .7rem;
+  border: 1px solid var(--field); border-radius: 6px; background: var(--card); color: var(--ink);
+}
+.toolbar-search input:focus { border-color: var(--maroon); }
+.cell-main { display: block; font-weight: 600; }
+.cell-sub { display: block; font-size: .88rem; color: var(--muted); }
+table.data tr.is-disabled td { background: var(--paper); }
+table.data .cell-actions { text-align: right; white-space: nowrap; }
+table.data .cell-actions .content-actions { justify-content: flex-end; }
+table.data .empty-cell { padding: 1.5rem; text-align: center; color: var(--muted); }
+table.data tbody th { text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: 500; color: var(--ink); background: none; }
+.nowrap { white-space: nowrap; }
+
+/* ---------- Admin: usage reports ---------- */
+/* Chart rules: bars in one colour (--chart) with a lighter track, at most
+   24px thick, square at the zero line and rounded at the end; hairline
+   gridlines; all chart text in the body font and the normal text colours. */
+.section-title { font-family: var(--font-head); color: var(--maroon-dark); font-size: 1.35rem; line-height: 1.2; margin: 2rem 0 .85rem; }
+#report > .section-title:first-child { margin-top: 0; }
+.stat-row { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 1rem; }
+.stat { padding: 1rem 1.15rem; }
+.stat-label { margin: 0; font-size: .92rem; font-weight: 600; color: var(--muted); }
+.stat-value { margin: .25rem 0 0; font-size: 2.25rem; font-weight: 600; line-height: 1.1; color: var(--ink); }
+.stat-note { margin: .2rem 0 0; font-size: .88rem; color: var(--muted); }
+.chart-title { margin: 0 0 .85rem; font-family: var(--font-body); font-size: 1.05rem; font-weight: 600; color: var(--ink); }
+
+.meter-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.meter-list li { display: grid; grid-template-columns: 7.5rem 1fr 6rem; align-items: center; gap: .75rem; }
+.meter-list .bar-track { height: 12px; background: var(--maroon-light); border-radius: 0 4px 4px 0; }
+.meter-list .bar-fill { display: block; height: 100%; background: var(--chart); border-radius: 0 4px 4px 0; }
+.meter-list .figure { text-align: right; font-variant-numeric: tabular-nums; }
+
+.chart-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.chart { margin: 0; padding: 1rem 1.15rem 1.1rem; }
+.chart-head { display: grid; gap: .1rem; }
+.chart-head .chart-title { margin: 0; }
+.chart-total { font-size: .88rem; color: var(--muted); }
+/* The left margin holds the numbers beside the gridlines; the top margin, the busiest day's number. */
+.chart-plot { position: relative; height: 120px; margin: 1.5rem 0 0 1.75rem; }
+.chart-line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--grid); }
+.chart-line.is-base { border-top-color: var(--axis); }
+.chart-tick {
+  position: absolute; right: calc(100% + .4rem); top: 0; transform: translateY(-50%);
+  font-size: .75rem; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.chart-columns { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(14, 1fr); }
+.chart-col { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; cursor: default; }
+.chart-bar { display: block; width: min(24px, 60%); background: var(--chart); border-radius: 4px 4px 0 0; }
+.chart-col:hover .chart-bar, .chart-col:focus .chart-bar { filter: brightness(1.3); }
+.chart-cap { font-size: .75rem; font-weight: 600; line-height: 1; color: var(--ink); margin-bottom: 4px; }
+.chart-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: .9rem; color: var(--muted); }
+.chart-x { display: flex; justify-content: space-between; margin: .4rem 0 0 1.75rem; font-size: .75rem; color: var(--muted); }
+.chart-tip {
+  position: absolute; z-index: 2; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  padding: .35rem .6rem; font-size: .82rem; line-height: 1.35;
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 4px 14px rgba(34, 30, 32, .14);
+}
+.chart-tip strong { display: block; font-size: .95rem; color: var(--ink); }
+.chart-tip span { color: var(--muted); }
+.table-twin { margin-top: 1rem; }
+.table-twin summary { cursor: pointer; font-weight: 600; color: var(--maroon); }
+.table-twin .table-wrap { margin-top: .75rem; }
+
+@media (max-width: 640px) {
+  .toolbar-search, .toolbar-search input { width: 100%; }
+  .meter-list li { grid-template-columns: 6.5rem 1fr 5.5rem; gap: .5rem; }
+}

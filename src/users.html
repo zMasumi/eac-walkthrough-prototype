@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Admin: user accounts. Add staff and admin accounts, change roles, disable accounts. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Accounts | EAC Cavite Enrollment Walkthrough</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar" id="topbar"></header>
+
+  <main id="main" class="wrap page">
+    <div class="page-head">
+      <p class="eyebrow">Admin</p>
+      <h1>User Accounts</h1>
+      <p>Add staff and admin accounts, change roles, and disable accounts that should no longer log in. Students can also make their own account on the Register page.</p>
+    </div>
+
+    <p id="pageMessage" role="alert" hidden></p>
+
+    <div class="toolbar">
+      <div class="segmented" role="group" aria-label="Show" id="roleButtons">
+        <button type="button" data-role="all" aria-pressed="true">All</button>
+        <button type="button" data-role="student" aria-pressed="false">Students</button>
+        <button type="button" data-role="staff" aria-pressed="false">Staff</button>
+        <button type="button" data-role="admin" aria-pressed="false">Admins</button>
+      </div>
+      <div class="toolbar-search">
+        <label for="search">Search</label>
+        <input type="search" id="search" placeholder="Name or email" autocomplete="off">
+      </div>
+      <button type="button" class="btn btn-primary" id="addAccount">+ Add account</button>
+    </div>
+
+    <p id="countText" class="muted small" role="status" aria-live="polite"></p>
+
+    <div class="table-wrap">
+      <table class="data wide">
+        <caption class="visually-hidden">User accounts</caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="nowrap">Last login</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="accountRows"></tbody>
+      </table>
+    </div>
+
+    <!-- Read aloud by screen readers after each change, e.g. "Account added." -->
+    <p id="saveStatus" class="visually-hidden" role="status" aria-live="polite"></p>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/users.js"></script>
+</body>
+</html>

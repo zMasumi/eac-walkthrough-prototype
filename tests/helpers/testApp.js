@@ -225,6 +225,60 @@ function fakeOrientation(rows = sampleOrientation()) {
   };
 }
 
+// Like server/models/reports.js: the raw numbers for the usage reports, read
+// from the other fakes. The real one reads the same tables in MySQL.
+function fakeReports(models) {
+  const DAY = 24 * 60 * 60 * 1000;
+  // "2026-12-04" in the computer's time zone, like DATE_FORMAT in MySQL.
+  const dayOf = (date) => {
+    const d = new Date(date);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
+  return {
+    async getReportData() {
+      const now = Date.now();
+      const accounts = models.users.rows || [];
+      const entries = models.activity.entries || [];
+      const today = dayOf(now);
+      const shownDays = new Set(Array.from({ length: 14 }, (_, back) => dayOf(now - back * DAY)));
+
+      const daily = new Map();
+      for (const entry of entries) {
+        const day = dayOf(entry.created_at);
+        if (!shownDays.has(day)) continue;
+        const key = `${day}|${entry.action}`;
+        daily.set(key, (daily.get(key) || 0) + 1);
+      }
+
+      return {
+        today,
+        students: accounts.filter((row) => row.role === "student").map((row) => ({
+          id: row.id,
+          enrollee_type: row.enrollee_type,
+          is_active: row.is_active,
+          logged_in_this_week: row.last_login_at && now - new Date(row.last_login_at) <= 7 * DAY ? 1 : 0
+        })),
+        steps: [...(models.steps.rows || [])]
+          .sort((a, b) => a.enrollee_type.localeCompare(b.enrollee_type) || a.step_order - b.step_order || a.id - b.id)
+          .map((step) => ({ id: step.id, enrollee_type: step.enrollee_type })),
+        completed: (models.progress.completed || []).map((row) => ({ user_id: row.userId, step_id: row.stepId })),
+        daily: [...daily].map(([key, count]) => {
+          const [day, action] = key.split("|");
+          return { day, action, count };
+        }),
+        recent: entries.map((entry, index) => ({ entry, id: index + 1 })).reverse().slice(0, 15).map(({ entry, id }) => {
+          const account = accounts.find((row) => row.id === entry.user_id);
+          return {
+            id, action: entry.action, details: entry.details, created_at: entry.created_at,
+            full_name: account ? account.full_name : null, role: account ? account.role : null
+          };
+        })
+      };
+    }
+  };
+}
+
 // The app with fakes for every model. Pass your own fake to replace one, e.g.
 // createTestApp({ users: myUsers }). Returns { app, users, activity, ... }.
 function createTestApp(fakes = {}) {
@@ -233,6 +287,7 @@ function createTestApp(fakes = {}) {
     orientation: fakeOrientation(),
     ...fakes
   };
+  if (!models.reports) models.reports = fakeReports(models);
   const missing = MODEL_NAMES.filter((name) => !models[name]);
   if (missing.length > 0) {
     throw new Error(`tests/helpers/testApp.js has no fake for: ${missing.join(", ")}. Add one, so the tests don't use the real database.`);
@@ -250,6 +305,6 @@ async function logInAs(app, role) {
 
 module.exports = {
   PASSWORD, ACCOUNTS, sampleSteps, sampleOrientation,
-  fakeUsers, fakeActivity, fakeSteps, fakeProgress, fakeOrientation,
+  fakeUsers, fakeActivity, fakeSteps, fakeProgress, fakeOrientation, fakeReports,
   createTestApp, logInAs
 };

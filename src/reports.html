@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- Admin: usage reports. Filled in by js/reports.js from /api/admin/reports. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usage Reports | EAC Cavite Enrollment Walkthrough</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar" id="topbar"></header>
+
+  <main id="main" class="wrap page">
+    <div class="page-head">
+      <p class="eyebrow">Admin</p>
+      <h1>Usage Reports</h1>
+      <p>How many students use the system, how far they are in their enrollment, and what happened recently. Disabled accounts are not counted.</p>
+    </div>
+
+    <p id="pageMessage" role="alert" hidden></p>
+    <div id="report" aria-busy="true"></div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>
