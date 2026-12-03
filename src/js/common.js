@@ -1,0 +1,189 @@
+// Shared by every page. Load it before the page's own script.
+//   App.api(path, { method, body })  talks to the server; a problem becomes an Error with the server's message
+//   App.requirePage("admin", ...)    for pages that need a login: checks who is logged in and draws the top bar
+//   App.h("p", { class: "x" }, "text") builds an element. Text is always shown as text, never run as HTML,
+//                                      so whatever staff or students type can't break or attack the page.
+//   App.confirmAction({...})          asks "Are you sure?" in a pop-up before something is deleted
+const App = (() => {
+  "use strict";
+
+  const ENROLLEE_TYPES = { new: "New Student", transferee: "Transferee", returnee: "Returnee" };
+  const ROLES = { student: "Student", staff: "Staff", admin: "Admin" };
+
+  // The top bar's links for each role.
+  const NAV = {
+    student: [["dashboard.html", "Dashboard"], ["orientation.html", "Orientation & FAQs"]],
+    staff: [["dashboard.html", "Dashboard"], ["orientation.html", "Orientation & FAQs"]],
+    admin: [["dashboard.html", "Dashboard"], ["orientation.html", "Orientation & FAQs"]],
+    visitor: [["orientation.html", "Orientation & FAQs"], ["login.html", "Log In"], ["register.html", "Register"]]
+  };
+
+  async function api(path, { method = "GET", body } = {}) {
+    let response;
+    try {
+      response = await fetch(path, {
+        method,
+        headers: body === undefined ? {} : { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+    } catch (err) {
+      throw new Error("Cannot reach the server. Please try again later.");
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      // The login has expired (or the server restarted): log in again.
+      window.location.href = "login.html";
+    }
+    if (!response.ok) {
+      const error = new Error(data.error || "Something went wrong. Please try again.");
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  }
+
+  // The logged-in user, or null for a visitor.
+  async function getCurrentUser() {
+    const response = await fetch("/api/auth/me");
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) return null;
+    if (!response.ok) throw new Error("Something went wrong. Please try again later.");
+    return data.user;
+  }
+
+  // For pages that need a login. Returns the user, or null while the browser
+  // moves away: visitors go to the login page, and users whose role can't use
+  // this page go to their dashboard. Example: const user = await App.requirePage("admin");
+  async function requirePage(...roles) {
+    let user;
+    try {
+      user = await getCurrentUser();
+    } catch (err) {
+      showPageError("Cannot reach the server. Please try again later.");
+      return null;
+    }
+    if (!user) {
+      window.location.replace("login.html");
+      return null;
+    }
+    if (roles.length > 0 && !roles.includes(user.role)) {
+      window.location.replace("dashboard.html");
+      return null;
+    }
+    renderTopbar(user);
+    return user;
+  }
+
+  function renderTopbar(user) {
+    const bar = document.getElementById("topbar");
+    if (!bar) return;
+
+    const pageName = (href) => href.split("/").pop().replace(/\.html$/, "") || "index";
+    const here = pageName(window.location.pathname);
+    const links = NAV[user ? user.role : "visitor"] || [];
+
+    const nav = h("nav", { class: "topnav", "aria-label": "Main" },
+      h("ul", {}, links.map(([href, label]) =>
+        h("li", {}, h("a", { href, "aria-current": pageName(href) === here ? "page" : null }, label))
+      ))
+    );
+    const account = user && h("div", { class: "account" },
+      h("span", {}, user.fullName, " ", h("span", { class: "badge" }, ROLES[user.role] || user.role)),
+      h("button", { type: "button", class: "btn btn-small btn-on-dark", onclick: logOut }, "Log Out")
+    );
+
+    bar.replaceChildren(h("div", { class: "wrap topbar-inner" },
+      h("a", { class: "brand", href: "/" }, h("strong", {}, "EAC Cavite"), h("span", {}, "Enrollment Walkthrough & Orientation")),
+      nav,
+      account
+    ));
+  }
+
+  async function logOut() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch (err) {
+      // Go to the login page anyway.
+    }
+    window.location.href = "login.html";
+  }
+
+  // Builds an element: h("a", { href: "x.html", class: "btn" }, "Open").
+  // Attributes named on... (onclick, onchange) become event listeners.
+  function h(tag, attributes, ...children) {
+    const element = document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes || {})) {
+      if (value === null || value === undefined || value === false) continue;
+      if (name.startsWith("on")) element.addEventListener(name.slice(2), value);
+      else if (name === "class") element.className = value;
+      else element.setAttribute(name, value === true ? "" : value);
+    }
+    for (const child of children.flat(Infinity)) {
+      if (child === null || child === undefined || child === false) continue;
+      element.append(child instanceof Node ? child : String(child));
+    }
+    return element;
+  }
+
+  // Shows a message in an element that has class "alert": kind is "error", "success" or "info".
+  function showMessage(element, text, kind = "error") {
+    element.className = `alert alert-${kind}`;
+    element.textContent = text;
+    element.hidden = false;
+  }
+
+  function showPageError(text) {
+    const main = document.querySelector("main");
+    if (main) main.prepend(h("p", { class: "alert alert-error", role: "alert" }, text));
+  }
+
+  // Asks the user to confirm, in a pop-up. Resolves to true if they click the confirm button.
+  function confirmAction({ title, message, confirmLabel = "Delete", danger = true }) {
+    return new Promise((resolve) => {
+      const titleId = `confirm-${Date.now()}`;
+      const dialog = h("dialog", { class: "modal", "aria-labelledby": titleId },
+        h("form", { method: "dialog", class: "modal-body" },
+          h("h2", { id: titleId }, title),
+          h("p", {}, message),
+          h("div", { class: "modal-actions" },
+            h("button", { type: "submit", value: "cancel", class: "btn btn-secondary" }, "Cancel"),
+            h("button", { type: "submit", value: "confirm", class: danger ? "btn btn-danger" : "btn btn-primary" }, confirmLabel)
+          )
+        )
+      );
+      dialog.addEventListener("close", () => {
+        dialog.remove();
+        resolve(dialog.returnValue === "confirm");
+      });
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+  }
+
+  function formatDate(value, empty = "-") {
+    if (!value) return empty;
+    return new Date(value).toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function formatDateTime(value, empty = "-") {
+    if (!value) return empty;
+    return new Date(value).toLocaleString("en-PH", {
+      year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+    });
+  }
+
+  // Public pages (login, register, orientation) mark their top bar with
+  // data-public. It shows the visitor links, or the user's own links if they
+  // are already logged in.
+  const publicBar = document.querySelector("#topbar[data-public]");
+  if (publicBar) {
+    getCurrentUser().then(renderTopbar, () => renderTopbar(null));
+  }
+
+  return {
+    ENROLLEE_TYPES, ROLES,
+    api, getCurrentUser, requirePage, renderTopbar, logOut,
+    h, showMessage, showPageError, confirmAction, formatDate, formatDateTime
+  };
+})();

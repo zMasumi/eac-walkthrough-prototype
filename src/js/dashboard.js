@@ -1,30 +1,27 @@
-// Dashboard: shows who is logged in. Anyone not logged in is sent to the login page.
-const ENROLLEE_TYPES = { new: "New Student", transferee: "Transferee", returnee: "Returnee" };
+// Dashboard: the first page after logging in. Shows who is logged in and
+// links to what their role can use. Anyone not logged in is sent to the login page.
+(async () => {
+  const { h, ENROLLEE_TYPES, ROLES } = App;
 
-async function showCurrentUser() {
-  try {
-    const response = await fetch("/api/auth/me");
-    if (!response.ok) {
-      window.location.href = "login.html";
-      return;
-    }
+  const user = await App.requirePage();
+  if (!user) return;
 
-    const { user } = await response.json();
-    document.getElementById("welcome").textContent = "Welcome, " + user.fullName + "!";
-    document.getElementById("enrolleeType").textContent =
-      "Enrollee type: " + (ENROLLEE_TYPES[user.enrolleeType] || user.enrolleeType);
-  } catch (err) {
-    document.getElementById("welcome").textContent = "Cannot reach the server. Please try again later.";
-  }
-}
+  const type = ENROLLEE_TYPES[user.enrolleeType];
+  document.getElementById("roleLabel").textContent = type ? `${ROLES[user.role]} · ${type}` : ROLES[user.role];
+  document.getElementById("welcome").textContent = `Welcome, ${user.fullName}!`;
 
-document.getElementById("logoutButton").addEventListener("click", async function () {
-  try {
-    await fetch("/api/auth/logout", { method: "POST" });
-  } catch (err) {
-    // Go to the login page anyway.
-  }
-  window.location.href = "login.html";
-});
-
-showCurrentUser();
+  document.getElementById("dashboardContent").replaceChildren(
+    h("div", { class: "grid-2" },
+      h("section", { class: "card" },
+        h("h2", { class: "card-title" }, "Orientation & FAQs"),
+        h("p", {}, "Offices, campus policies and answers to common enrollment questions."),
+        h("a", { class: "btn btn-secondary", href: "orientation.html" }, "Open the orientation guide")
+      ),
+      h("section", { class: "card" },
+        h("h2", { class: "card-title" }, "Your account"),
+        h("p", { class: "muted" }, user.email),
+        type ? h("p", {}, `Enrollee type: ${type}`) : null
+      )
+    )
+  );
+})();

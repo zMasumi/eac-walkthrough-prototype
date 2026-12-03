@@ -3,23 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EAC Cavite - Log In</title>
+  <title>Log In | EAC Cavite Enrollment Walkthrough</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Log In</h1>
-  <form id="loginForm">
-    <label for="email">Email</label>
-    <input type="email" id="email" name="email" autocomplete="email" required>
+  <header class="topbar" id="topbar" data-public></header>
 
-    <label for="password">Password</label>
-    <input type="password" id="password" name="password" autocomplete="current-password" required>
+  <main class="auth-main">
+    <section class="card auth-card">
+      <p class="eyebrow">Emilio Aguinaldo College – Cavite</p>
+      <h1>Log In</h1>
+      <p class="intro">Follow your enrollment steps, check off your requirements and see your progress.</p>
 
-    <p id="loginError" class="error" role="alert" hidden></p>
+      <form id="loginForm" class="form">
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" required>
+        </div>
 
-    <button type="submit" id="loginButton">Log In</button>
-  </form>
-  <p>No account yet? <a href="register.html">Register here</a></p>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+
+        <p id="loginError" class="error" role="alert" hidden></p>
+
+        <button type="submit" id="loginButton" class="btn btn-primary btn-block">Log In</button>
+      </form>
+      <p class="switch">No account yet? <a href="register.html">Register here</a></p>
+    </section>
+  </main>
+
+  <script src="js/common.js"></script>
   <script src="js/login.js"></script>
 </body>
 </html>

@@ -3,17 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EAC Cavite - Dashboard</title>
+  <title>Dashboard | EAC Cavite Enrollment Walkthrough</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Dashboard</h1>
-  <p id="welcome">Loading your account...</p>
-  <p id="enrolleeType"></p>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar" id="topbar"></header>
 
-  <!-- Enrollment walkthrough, progress tracker and orientation links go here. -->
+  <main id="main" class="wrap page">
+    <div class="page-head">
+      <p class="eyebrow" id="roleLabel"></p>
+      <h1>Dashboard</h1>
+      <p id="welcome">Loading your account...</p>
+    </div>
 
-  <button type="button" id="logoutButton">Log Out</button>
+    <!-- Filled in by js/dashboard.js, depending on the user's role. -->
+    <div id="dashboardContent" class="stack"></div>
+  </main>
+
+  <script src="js/common.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
 </html>
